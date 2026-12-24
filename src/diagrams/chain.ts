@@ -7,10 +7,11 @@ export interface Size {
   height: number;
 }
 
-/** One row across the middle of the stage. The SVG and the canvas both draw from these. */
+/** One row right of the words, which take the left third. The line and the stations use it. */
 export function chainLayout({ width, height }: Size): Record<StationId, Pixel> {
-  const step = width / STATIONS.length;
+  const left = width / 3 + 32;
+  const step = (width - 32 - left) / STATIONS.length;
   return Object.fromEntries(
-    STATIONS.map((id, i) => [id, [step * (i + 0.5), height / 2]]),
+    STATIONS.map((id, i) => [id, [left + step * (i + 0.5), height / 2]]),
   ) as Record<StationId, Pixel>;
 }

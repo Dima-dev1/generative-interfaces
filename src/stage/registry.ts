@@ -1,4 +1,5 @@
 // Layouts are pure: (scene, size) → items with ids and positions.
+import { chainLayout, STATIONS } from '../diagrams/chain.ts';
 import type { DiagramName, Scene, SceneItem } from '../contracts/scene.ts';
 import type { ShapeName } from '../design/shapes.ts';
 import { centreOf, closedPort, spot } from '../globe/view.ts';
@@ -69,7 +70,17 @@ const globe = (scene: Scene, size: Size, turn = 0): Placed[] => {
   });
 };
 
-const LAYOUTS: Partial<Record<DiagramName, Layout>> = { globe };
+/** Farm to café: the items come in the order of the stations. */
+const chain: Layout = (scene, size) => {
+  const stations = chainLayout(size);
+  return scene.data.items.map((item, i) => {
+    const [x, y] = stations[STATIONS[i]];
+    const shape = item.id.startsWith('port:') ? 'sack' : shapeOf(item);
+    return { ...item, x, y, shape, named: true };
+  });
+};
+
+const LAYOUTS: Partial<Record<DiagramName, Layout>> = { globe, chain };
 
 /** Diagrams without a layout of their own use the grid. */
 export const layout = (scene: Scene, size: Size, turn?: number) =>

@@ -1,11 +1,23 @@
 'use client';
 
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { createContext, type ReactNode, useContext, useEffect, useState } from 'react';
+import { animate, AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import {
+  createContext,
+  type ReactNode,
+  useContext,
+  useEffect,
+  useReducer,
+  useRef,
+  useState,
+} from 'react';
 import type { Scene } from '../contracts/scene.ts';
+import { ChainLine } from '../diagrams/chain-line.tsx';
+import { FORGOTTEN, remember, riderOf, routeAt, shown } from '../diagrams/chain-travel.ts';
+import { FLAME } from '../design/logo.ts';
 import { SHAPES } from '../design/shapes.ts';
 import { FADE, MOTION, ORDER, STAGGER } from '../design/tokens.ts';
 import { Globe } from '../globe/Globe.tsx';
+import { RIDERS } from '../globe/unroll.ts';
 import { closedPort } from '../globe/view.ts';
 import { useTurn } from './useTurn.ts';
 import { globeFrame, layout, type Size } from './registry.ts';
@@ -20,7 +32,11 @@ export function Show({ scene }: { scene: Scene }) {
 }
 
 export function Stage({ children }: { children: ReactNode }) {
-  const [scene, setScene] = useState<Scene | null>(null);
+  const [memory, setScene] = useReducer(
+    (m: typeof FORGOTTEN, next: Scene | null) => (next ? remember(m, next) : m),
+    FORGOTTEN,
+  );
+  const { scene } = memory;
   const [size, setSize] = useState<Size>({ width: 1280, height: 800 });
   const still = useReducedMotion();
 
@@ -31,33 +47,90 @@ export function Stage({ children }: { children: ReactNode }) {
     return () => window.removeEventListener('resize', read);
   }, []);
 
-  const turn = useTurn(!still && scene?.diagram === 'globe' && !closedPort(scene));
-  const items = scene ? layout(scene, size, turn) : [];
+  // One progress value, 0 globe and 1 chain. A new target starts from where it is now.
+  const target = scene?.diagram === 'chain' ? 1 : 0;
+  const travels = memory.travels && !still;
+  const [progress, setProgress] = useState(0);
+  const current = useRef(0);
+  useEffect(() => {
+    const set = (v: number) => {
+      current.current = v;
+      setProgress(v);
+    };
+    const run = animate(current.current, target, {
+      ...(travels ? MOTION.camera : { duration: 0 }),
+      onUpdate: set,
+      // An instant change may finish without an update.
+      onComplete: () => set(target),
+    });
+    return () => run.stop();
+  }, [target, travels]);
+  const p = travels ? progress : target;
+  const moving = p !== target;
+  const part = shown(p);
+  const chain = moving || target === 1 ? memory.chain : null;
+  const globe = moving || scene?.diagram === 'globe' ? memory.globe : null;
+  const picture = chain ?? scene;
+
+  const turn = useTurn(!still && !moving && scene?.diagram === 'globe' && !closedPort(scene));
+  const route =
+    moving && memory.globe ? routeAt(p, memory.globe, globeFrame(size, memory.globe), size) : null;
+  const items = (picture ? layout(picture, size, turn) : []).map((item, i) => {
+    const sample = riderOf(i);
+    const [x, y] = route && sample !== undefined ? route[sample] : [item.x, item.y];
+    const seen = !moving ? 1 : sample === undefined ? part.rest : part.riders;
+    return { ...item, x, y, seen };
+  });
   const at = new Map(items.map((item) => [item.id, item]));
-  const ember = scene && at.get(scene.lit[0]);
+  const gap = chain ? chain.data.items.findIndex((item) => item.state === 'problem') : -1;
+  // The ember rides the head of the route to the port, then runs on ahead of a gap.
+  const rest = picture && (gap > 0 ? items.at(-1) : at.get(picture.lit[0]));
+  const head = route?.[Math.round(p * RIDERS.port)];
+  const ember = head ? { x: head[0], y: head[1] } : rest;
   // Reduced motion: a new key per scene, so old and new cross-fade and nothing travels.
   const key = (id: string) => (still ? `${scene?.id}/${id}` : id);
   const arrive = (i: number) =>
     still ? { duration: FADE } : { ...MOTION.arrive, delay: ORDER.arrive + i * STAGGER };
   const leave = { opacity: 0, transition: still ? { duration: FADE } : MOTION.leave };
   // While the globe turns, places follow it at once.
-  const travel = turn
-    ? { duration: 0.2, ease: 'linear' as const }
-    : { ...MOTION.travel, delay: ORDER.travel };
+  // While `p` runs, it alone places things.
+  const travel = moving
+    ? { duration: 0 }
+    : turn
+      ? { duration: 0.2, ease: 'linear' as const }
+      : { ...MOTION.travel, delay: ORDER.travel };
+  const fade = { duration: still ? FADE : 0 };
 
   return (
     <SetScene.Provider value={setScene}>
       <svg className="stage wide" aria-hidden="true">
-        {scene?.diagram === 'globe' && (
-          <Globe scene={scene} frame={globeFrame(size, scene)} turn={turn} />
-        )}
         <AnimatePresence>
-          {scene?.data.links.map((link) => {
+          {globe && (
+            <motion.g
+              key={key('globe')}
+              initial={{ opacity: still ? 0 : part.globe }}
+              animate={{ opacity: part.globe, transition: fade }}
+              exit={{ opacity: 0, transition: fade }}
+            >
+              <Globe scene={globe} frame={globeFrame(size, globe)} turn={turn} />
+            </motion.g>
+          )}
+          {chain && (
+            <motion.g
+              key={key('line')}
+              initial={{ opacity: still ? 0 : 1 }}
+              animate={{ opacity: 1, transition: fade }}
+              exit={{ opacity: 0, transition: fade }}
+            >
+              <ChainLine size={size} p={p} route={route ?? undefined} gap={gap} />
+            </motion.g>
+          )}
+          {(chain ? [] : (scene?.data.links ?? [])).map((link) => {
             const from = at.get(link.from)!;
             const to = at.get(link.to)!;
             return (
               <motion.path
-                key={`${scene.id}/${link.from}>${link.to}`}
+                key={`${scene!.id}/${link.from}>${link.to}`}
                 className={`shape link ${link.state ?? ''}`}
                 d={`M${from.x} ${from.y} L${to.x} ${to.y}`}
                 initial={{ opacity: 0 }}
@@ -74,8 +147,8 @@ export function Stage({ children }: { children: ReactNode }) {
               animate={{
                 x: item.x,
                 y: item.y,
-                opacity: item.state === 'quiet' ? 0.6 : 1,
-                transition: { x: travel, y: travel, opacity: arrive(i) },
+                opacity: (item.state === 'quiet' ? 0.6 : 1) * item.seen,
+                transition: { x: travel, y: travel, opacity: moving ? travel : arrive(i) },
               }}
               exit={leave}
             >
@@ -83,15 +156,16 @@ export function Stage({ children }: { children: ReactNode }) {
                 className={`shape ${item.state ?? ''}`}
                 transform={`translate(-24 -24)`}
                 d={SHAPES[item.shape]}
+                style={chain ? { fill: 'var(--bg)' } : undefined}
               />
               {item.state === 'problem' && <path className="shape problem" d="M-20 20 L20 -20" />}
               {item.named && (
-                <>
+                <g opacity={moving ? part.rest : 1}>
                   <text y={44}>{item.label}</text>
                   <text className="small" y={62}>
                     {item.caption}
                   </text>
-                </>
+                </g>
               )}
             </motion.g>
           ))}
@@ -99,15 +173,15 @@ export function Stage({ children }: { children: ReactNode }) {
         {ember && (
           <motion.g
             initial={false}
-            animate={{ x: ember.x + 24, y: ember.y - 24 }}
+            animate={{ x: ember.x + (head ? 0 : 24), y: ember.y - (head ? 0 : 24) }}
             transition={still ? { duration: 0 } : travel}
           >
-            <motion.circle
-              className="ember"
-              r={7}
+            <motion.g
               animate={still ? undefined : { scale: [1, 1.18, 1] }}
               transition={{ duration: 2.4, repeat: Infinity }}
-            />
+            >
+              <path className="ember" d={FLAME} transform="scale(0.34) translate(-24 -24)" />
+            </motion.g>
           </motion.g>
         )}
       </svg>
