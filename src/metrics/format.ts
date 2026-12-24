@@ -1,4 +1,5 @@
 // Short British number formats with a true minus sign.
+import type { Unit } from '../dashboard/types.ts';
 export type Format = 'money' | 'count' | 'percent';
 
 const MINUS = '\u2212';
@@ -48,3 +49,12 @@ const short = monthFormat('short');
 
 export const monthName = (month: string) => long.format(new Date(`${month}-01`));
 export const shortMonth = (month: string) => short.format(new Date(`${month}-01`));
+
+const precise = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 2 });
+
+/** A chart value in its unit. Percents keep two decimals, so that uptime does not round to 100%. */
+export function formatUnit(value: number, unit: Unit) {
+  if (unit === 'money' || unit === 'count') return format(value, unit);
+  if (unit === 'percent') return `${precise.format(value * 100)}%`;
+  return unit === 'score' ? precise.format(value) : `${oneDecimal.format(value)} days`;
+}

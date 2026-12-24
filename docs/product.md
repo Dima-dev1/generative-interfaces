@@ -20,27 +20,41 @@ August and December are quiet.
 
 ## Events
 
-| Event               | When           | Visible as                                                                  |
-| ------------------- | -------------- | --------------------------------------------------------------------------- |
-| Nordics opens       | April 2024     | No Nordics revenue, customers or deals before; growth after                 |
-| Price change        | September 2024 | Higher value of new deals; more Team contraction and churn for three months |
-| Serious outage      | March 2025     | Uptime below 99.6%, more tickets, lower satisfaction; churn up April - June |
-| Hiring slowdown     | From July 2025 | Monthly net hires less than half of the twelve months before                |
-| Large customer lost | February 2026  | One Enterprise DACH customer; churn spike and a dip in retention            |
+| Event               | When           | Visible as                                                                             |
+| ------------------- | -------------- | -------------------------------------------------------------------------------------- |
+| Nordics opens       | April 2024     | No Nordics revenue, customers or deals before; growth after                            |
+| Price change        | September 2024 | Higher value of new deals; more Team downgrades and lost customers for three months    |
+| Serious outage      | March 2025     | Uptime below 99.6%, more tickets, lower satisfaction; more customers lost April - June |
+| Hiring slowdown     | From July 2025 | Monthly net hires less than half of the twelve months before                           |
+| Large customer lost | February 2026  | One Enterprise DACH customer; a jump in revenue lost and a dip in retention            |
+
+## Management dashboard
+
+The home page, drawn through the renderer: the headline figures, ARR over 48 months with the events
+marked, revenue year against year and by plan and region, and what needs attention. The other four
+departments show "Coming soon" and are not clickable.
+
+## Asking a question
+
+A question box is at the top of the dashboard and of every answer. Ten questions are prepared, each
+with its own screen of 3 to 5 blocks, one sentence computed from the data and follow-up questions.
+
+- Typed text is matched in the browser. A poor match, an unprepared question, or a period, region or
+  plan the answer does not cover gets "I can't answer that yet" with the nearest questions.
+- Each answer, and each narrowed view of it, has its own address.
+- Blocks that stay on the next screen travel to their new place (View Transitions); with reduced
+  motion, or without browser support, the screen changes at once.
+- Chart values show on hover and keyboard focus. Where a chart can be picked, one click narrows the
+  other blocks.
+- The layouts are written by hand. The page says so: choosing them with AI comes next.
+
+## Design rules
+
+- Charts are drawn with our own SVG and CSS, without a chart library.
+- Desktop from 1280 to 1920 px, light and dark; a tidy message below 1024 px.
+- One accent colour, calm design, keyboard focus, contrast, reduced motion; the theme follows the
+  device.
 
 ## Next task
 
-The Management dashboard. Not built yet.
-
-- App shell and department switcher. The other four departments show "Coming soon" and are not
-  clickable.
-- A not-found page.
-- Drawn through the renderer: ARR, revenue, net revenue retention, operating result, cash and
-  runway, customers, each against last month and the same month last year.
-- A 48-month chart with the events marked; year against year; revenue by plan and region; a "needs
-  attention" list derived from the data.
-- Charts are drawn with our own SVG, without a chart library.
-- Desktop from 1280 to 1920 px (check 1280, 1440 and 1920, light and dark); a tidy message below
-  1024 px.
-- One accent colour, calm design, keyboard focus, contrast, reduced motion; the theme follows the
-  device.
+Choosing the layout with AI. Not built yet.

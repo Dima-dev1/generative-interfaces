@@ -151,10 +151,20 @@ export interface StoryEvent {
   title: string;
 }
 
+/** A customer who left, with the monthly revenue that went with them. */
+export interface LostCustomer {
+  month: Month;
+  name: string;
+  plan: Plan;
+  region: Region;
+  mrr: number;
+}
+
 export interface Dataset {
   mrr: MrrRow[];
   customerCounts: CustomerRow[];
   customers: Customer[];
+  lostCustomers: LostCustomer[];
   deals: Deal[];
   costs: CostRow[];
   headcount: HeadcountRow[];

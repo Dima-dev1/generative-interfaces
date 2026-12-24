@@ -13,9 +13,17 @@ export interface Block {
   /** Name of a registered data source. */
   source: string;
   size: BlockSize;
+  /** Its marks can be picked; the picked value is handed to every source on the screen. */
+  selects?: boolean;
 }
 
 export type Layout = Block[];
+
+/** An answer screen: plain data, so it can later be produced outside the code. */
+export interface Screen {
+  id: string;
+  blocks: Layout;
+}
 
 /** What each block type draws. */
 export interface FiguresData {
@@ -40,4 +48,32 @@ export interface BreakdownData {
 
 export interface AttentionData {
   items: Attention[];
+}
+
+export type Unit = 'money' | 'count' | 'percent' | 'score' | 'days';
+
+/** A value per month, one or more series. */
+export interface MonthsData {
+  unit: Unit;
+  months: string[];
+  series: { name: string; values: number[] }[];
+  /** Months called out on the chart, with the reason. */
+  marks: { month: string; title: string }[];
+}
+
+/** Named values, drawn as bars in the order given. */
+export interface BarsData {
+  unit: Unit;
+  /** `id` is what picking the bar hands to the sources; `previous` draws a comparison. */
+  items: { id: string; label: string; value: number; previous?: number }[];
+  current?: string;
+  previous?: string;
+}
+
+/** A short table. */
+export interface ListData {
+  columns: string[];
+  rows: string[][];
+  /** One line under the title, such as what the rows were narrowed to. */
+  note?: string;
 }

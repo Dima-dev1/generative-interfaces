@@ -2,6 +2,7 @@
 import mrr from './generated/mrr.json';
 import customerCounts from './generated/customerCounts.json';
 import customers from './generated/customers.json';
+import lostCustomers from './generated/lostCustomers.json';
 import deals from './generated/deals.json';
 import costs from './generated/costs.json';
 import headcount from './generated/headcount.json';
@@ -16,6 +17,7 @@ export const dataset = {
   mrr,
   customerCounts,
   customers,
+  lostCustomers,
   deals,
   costs,
   headcount,

@@ -1,3 +1,4 @@
+import { ticks } from './scale.ts';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { Dashboard } from './Dashboard.tsx';
@@ -56,4 +57,57 @@ describe('Dashboard', () => {
   it('shows a fallback for a layout that is not a list', () => {
     expect(draw({})).toContain('not available');
   });
+});
+
+describe('answer blocks', () => {
+  const sources = {
+    m: (pick?: string) => ({
+      unit: 'count',
+      months: ['2025-04', '2025-05'],
+      series: [{ name: 'Lost', values: [3, pick ? 9 : 5] }],
+      marks: [],
+    }),
+    b: () => ({ unit: 'money', items: [{ id: 'eu', label: 'Europe', value: 1000 }] }),
+    l: (pick?: string) => ({ columns: ['Name'], rows: [[pick ?? 'all']] }),
+  };
+  const layout = [
+    { type: 'months', title: 'M', source: 'm', size: 'medium', selects: true },
+    { type: 'bars', title: 'B', source: 'b', size: 'medium' },
+    { type: 'list', title: 'L', source: 'l', size: 'full' },
+  ];
+  const href = (id?: string) => (id ? `/q/${id}` : '/q');
+
+  it('names exact values, links only the selecting block and can undo a pick', () => {
+    const html = renderToStaticMarkup(
+      <Dashboard layout={layout} sources={sources} select={{ href }} />,
+    );
+    expect(html).toContain('aria-label="April 2025, Lost 3"');
+    expect(html).toContain('href="/q/2025-05"');
+    expect(html).toContain('title="Europe: £');
+    expect(html.match(/<a /g)).toHaveLength(2);
+    const picked = renderToStaticMarkup(
+      <Dashboard layout={layout} sources={sources} select={{ href, picked: '2025-04' }} />,
+    );
+    expect(picked).toContain('Show all');
+    expect(picked).toContain('<td>2025-04</td>');
+    expect(picked).not.toContain('not available');
+  });
+});
+
+it('labels a chart of counts with whole numbers, never money', () => {
+  const data = {
+    unit: 'count',
+    months: ['2025-01', '2025-02'],
+    series: [{ name: 'Lost customers', values: [3, 10] }],
+    marks: [],
+  };
+  const html = renderToStaticMarkup(
+    <Dashboard
+      layout={[{ type: 'months', title: 'T', source: 's', size: 'full' }]}
+      sources={{ s: () => data }}
+    />,
+  );
+  expect(html).not.toContain('£');
+  expect(ticks(10, 4, true)).toEqual([0, 5, 10]);
+  expect(ticks(2, 4, true)).toEqual([0, 1, 2]);
 });

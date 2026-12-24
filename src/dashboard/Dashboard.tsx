@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react';
+import * as React from 'react';
+import type { Selecting } from './blocks/pick.tsx';
 import styles from './dashboard.module.css';
 import { blockTypes, sources as registeredSources } from './registry.tsx';
 import { BLOCK_SIZES, type BlockSize } from './types.ts';
@@ -6,13 +7,25 @@ import { BLOCK_SIZES, type BlockSize } from './types.ts';
 interface Props {
   /** Unchecked: a layout is data and may be wrong. */
   layout: unknown;
-  sources?: Record<string, () => unknown>;
+  sources?: Record<string, (pick?: string) => unknown>;
+  /** The picked value and the addresses of the narrowed screens. */
+  select?: Selecting;
 }
 
-function drawBlock(block: unknown, sources: Record<string, () => unknown>, key: number) {
-  const { type, title, source, size } = (block ?? {}) as Record<string, unknown>;
+// Only the React that Next's router ships has it; elsewhere blocks are drawn without movement.
+const { ViewTransition } = React as unknown as {
+  ViewTransition?: React.ComponentType<{ name: string; children: React.ReactNode }>;
+};
+
+function drawBlock(
+  block: unknown,
+  sources: Record<string, (pick?: string) => unknown>,
+  select: Selecting | undefined,
+  key: number,
+) {
+  const { type, title, source, size, selects } = (block ?? {}) as Record<string, unknown>;
   const knownSize = BLOCK_SIZES.includes(size as BlockSize) ? (size as BlockSize) : undefined;
-  let content: ReactNode = null;
+  let content: React.ReactNode = null;
   try {
     if (
       knownSize &&
@@ -22,12 +35,15 @@ function drawBlock(block: unknown, sources: Record<string, () => unknown>, key: 
       typeof source === 'string' &&
       Object.hasOwn(sources, source)
     ) {
-      content = blockTypes[type](sources[source]());
+      content = blockTypes[type](
+        sources[source](select?.picked),
+        selects === true ? select : undefined,
+      );
     }
   } catch (error) {
     console.error(`Block ${key} could not be drawn`, error);
   }
-  return (
+  const section = (
     <section
       key={key}
       className={styles.block}
@@ -38,13 +54,21 @@ function drawBlock(block: unknown, sources: Record<string, () => unknown>, key: 
       {content ?? <p className={styles.note}>This block is not available.</p>}
     </section>
   );
+  // The same source on the next screen keeps its name, so the block travels there.
+  return ViewTransition && content ? (
+    <ViewTransition key={String(source)} name={`block-${String(source)}`}>
+      {section}
+    </ViewTransition>
+  ) : (
+    section
+  );
 }
 
-export function Dashboard({ layout, sources = registeredSources }: Props) {
+export function Dashboard({ layout, sources = registeredSources, select }: Props) {
   const blocks: unknown[] = Array.isArray(layout) ? layout : [null];
   return (
     <div className={styles.grid}>
-      {blocks.map((block, index) => drawBlock(block, sources, index))}
+      {blocks.map((block, index) => drawBlock(block, sources, select, index))}
     </div>
   );
 }

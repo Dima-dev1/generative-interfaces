@@ -1,16 +1,7 @@
 // Revenue of one financial year against the one before, by plan or region.
-import { PLANS, REGIONS, type Dataset, type Month, type Plan, type Region } from '../data/types.ts';
+import { PLANS, REGIONS, type Dataset, type Month } from '../data/types.ts';
 import { financialYear } from './index.ts';
-
-const names: Record<Plan | Region, string> = {
-  team: 'Team',
-  business: 'Business',
-  enterprise: 'Enterprise',
-  'uk-ie': 'UK and Ireland',
-  dach: 'DACH',
-  nordics: 'Nordics',
-  na: 'North America',
-};
+import { names } from './names.ts';
 
 export interface Segment {
   name: string;

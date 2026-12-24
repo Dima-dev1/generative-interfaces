@@ -2,11 +2,23 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { prepared } from '../answers/list.ts';
 import { dataset } from '../data/index.ts';
 import { arr, months } from '../metrics/index.ts';
 import NotFound from './not-found.tsx';
+import { Answer, pickParams, questionParams } from './answer.tsx';
 import Home from './page.tsx';
+import { address } from './slug.ts';
+
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push: () => {} }),
+  notFound: () => {
+    throw new Error('not found');
+  },
+}));
+
+const honest = 'These layouts are prepared for these questions. Choosing them with AI comes next.';
 
 const src = fileURLToPath(new URL('..', import.meta.url));
 
@@ -42,8 +54,30 @@ describe('home page', () => {
     const html = renderToStaticMarkup(<Home />);
     expect(html.match(/Coming soon/g)).toHaveLength(4);
     expect(html).toContain('aria-current="page"');
-    expect(html.match(/<a /g)).toHaveLength(1);
+    // The Management link and one for each prepared question.
+    expect(html.match(/<a /g)).toHaveLength(1 + prepared.length);
+    for (const { text } of prepared) expect(html).toContain(`href="${address(text)}"`);
+    expect(html).toContain(honest);
     expect(html).not.toContain('tabindex="-1"');
+  });
+
+  it('draws every answer and narrowed view under its own address', () => {
+    expect(questionParams()).toHaveLength(10);
+    expect(questionParams()[0].question).toBe('why-did-more-customers-leave-in-spring-2025');
+    for (const params of [...questionParams(), ...pickParams()]) {
+      const html = renderToStaticMarkup(<Answer {...params} />);
+      expect(html).toContain('<h1>');
+      expect(html).toContain('href="/"');
+      expect(html).toContain(honest);
+      expect(html).not.toContain('not available');
+      expect(html.toLowerCase().replace(/<[^>]*>/g, ' ')).not.toContain('churn');
+    }
+  });
+
+  it('refuses an unknown address', () => {
+    const [{ question }] = questionParams();
+    expect(() => Answer({ question: 'nothing' })).toThrow('not found');
+    expect(() => Answer({ question, pick: 'nothing' })).toThrow('not found');
   });
 
   it('links from the not-found page to the dashboard', () => {
