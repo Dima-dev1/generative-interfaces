@@ -37,6 +37,10 @@
   font-size: 2.5rem;
 }
 
+.note {
+  text-wrap: balance;
+}
+
 .changes,
 .note {
   font-size: 0.75rem;
