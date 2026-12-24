@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { dataset } from '../data/index.ts';
 import { arr, months } from '../metrics/index.ts';
+import NotFound from './not-found.tsx';
 import Home from './page.tsx';
 
 const src = fileURLToPath(new URL('..', import.meta.url));
@@ -26,13 +27,27 @@ function reachesData(file: string, seen = new Set<string>()): boolean {
 }
 
 describe('home page', () => {
-  it('shows the company name and the current ARR through the renderer', () => {
+  it('shows the six figures, the current ARR and the month through the renderer', () => {
     const html = renderToStaticMarkup(<Home />);
     const current = arr(dataset, months(dataset).at(-1)!);
     expect(html).toContain('Norvane');
     expect(html).toContain(`£${(current / 1e6).toFixed(1).replace(/\.0$/, '')}m`);
     expect(html).toContain('November 2026');
-    expect(html).toContain('data-size="small"');
+    expect(html).toContain('data-type="figures"');
+    expect(html.match(/vs last year/g)).toHaveLength(6);
+    expect(html).not.toContain('not available');
+  });
+
+  it('marks Management as current and leaves the other departments unreachable', () => {
+    const html = renderToStaticMarkup(<Home />);
+    expect(html.match(/Coming soon/g)).toHaveLength(4);
+    expect(html).toContain('aria-current="page"');
+    expect(html.match(/<a /g)).toHaveLength(1);
+    expect(html).not.toContain('tabindex="-1"');
+  });
+
+  it('links from the not-found page to the dashboard', () => {
+    expect(renderToStaticMarkup(<NotFound />)).toContain('href="/"');
   });
 
   it('detects a file that reaches the data set', () => {

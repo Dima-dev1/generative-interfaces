@@ -1,16 +1,34 @@
 import { Dashboard } from '@/dashboard/Dashboard';
+import { headline } from '@/dashboard/registry';
 import type { Layout } from '@/dashboard/types';
-import styles from './page.module.css';
+import { monthName } from '@/metrics/format';
+import { Shell } from './Shell';
+import styles from './shell.module.css';
 
 const layout: Layout = [
-  { type: 'metric', title: 'Annual recurring revenue', source: 'arr-current', size: 'small' },
+  { type: 'figures', title: 'Headline figures', source: 'headlines', size: 'full' },
+  {
+    type: 'trend',
+    title: 'Annual recurring revenue, 48 months',
+    source: 'arr-history',
+    size: 'two-thirds',
+  },
+  { type: 'attention', title: 'Needs attention', source: 'attention', size: 'third' },
+  { type: 'years', title: 'Revenue, year against year', source: 'revenue-by-year', size: 'medium' },
+  { type: 'breakdown', title: 'Revenue by plan', source: 'revenue-by-plan', size: 'small' },
+  { type: 'breakdown', title: 'Revenue by region', source: 'revenue-by-region', size: 'small' },
 ];
 
 export default function Home() {
+  const { month, sentence } = headline();
   return (
-    <main className={styles.page}>
-      <h1>Norvane</h1>
+    <Shell current="Management">
+      <header className={styles.header}>
+        <h1>Management</h1>
+        <p className={styles.month}>{monthName(month)}</p>
+        <p className={styles.sentence}>{sentence}</p>
+      </header>
       <Dashboard layout={layout} />
-    </main>
+    </Shell>
   );
 }

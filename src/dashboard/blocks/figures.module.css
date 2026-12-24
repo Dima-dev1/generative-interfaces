@@ -1,0 +1,63 @@
+.strip {
+  display: grid;
+  grid-template-columns: 1.6fr repeat(5, minmax(0, 1fr));
+  grid-template-rows: repeat(5, auto);
+}
+
+.figure {
+  display: grid;
+  grid-row: span 5;
+  grid-template-rows: subgrid;
+  align-items: baseline;
+  row-gap: 0.25rem;
+  padding: 1rem;
+  border-left: 1px solid var(--border);
+}
+
+.figure:first-child {
+  border-left: 0;
+}
+
+.label {
+  align-self: start;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.value {
+  font-size: 1.625rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.figure:first-child .value {
+  font-size: 2.5rem;
+}
+
+.changes,
+.note {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.changes span {
+  font-weight: 600;
+}
+
+.spark {
+  align-self: end;
+  width: 100%;
+  height: 2rem;
+  margin-top: 0.5rem;
+  overflow: visible;
+}
+
+.spark path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
