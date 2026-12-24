@@ -1,6 +1,8 @@
 // Layouts are pure: (scene, size) → items with ids and positions.
 import { chainLayout, STATIONS } from '../diagrams/chain.ts';
 import { dominoLayout } from '../diagrams/domino.ts';
+import { flowLayout } from '../diagrams/flow.ts';
+import { peopleLayout } from '../diagrams/people.ts';
 import type { DiagramName, Scene, SceneItem } from '../contracts/scene.ts';
 import type { ShapeName } from '../design/shapes.ts';
 import { centreOf, closedPort, spot } from '../globe/view.ts';
@@ -99,7 +101,28 @@ const domino: Layout = (scene, size) => {
   });
 };
 
-const LAYOUTS: Partial<Record<DiagramName, Layout>> = { globe, chain, domino };
+const CHOICES: Record<string, ShapeName> = { stop: 'ship', wait: 'cafe', fewer: 'cup' };
+
+const flow: Layout = (scene, size) => {
+  const at = flowLayout(scene.data.items, size);
+  return scene.data.items.map((item, i) => {
+    const shape = CHOICES[item.id] ?? shapeOf(item);
+    return { ...item, x: at[i][0], y: at[i][1], shape, named: true };
+  });
+};
+
+const people: Layout = (scene, size) => {
+  const at = peopleLayout(scene.data.items, scene.data.links, size);
+  return scene.data.items.map((item, i) => ({
+    ...item,
+    x: at[i][0],
+    y: at[i][1],
+    shape: shapeOf(item),
+    named: true,
+  }));
+};
+
+const LAYOUTS: Partial<Record<DiagramName, Layout>> = { globe, chain, domino, flow, people };
 
 /** Diagrams without a layout of their own use the grid. */
 export const layout = (scene: Scene, size: Size, turn?: number) =>

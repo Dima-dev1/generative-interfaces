@@ -150,7 +150,12 @@ export function Stage({ children }: { children: ReactNode }) {
               <motion.path
                 key={`${scene!.id}/${link.from}>${link.to}`}
                 className={`shape link ${link.state ?? ''}`}
-                d={`M${from.x} ${from.y} L${to.x} ${to.y}`}
+                d={
+                  // In the charts a line leaves under the words and stops above the next drawing.
+                  scene!.diagram === 'flow' || scene!.diagram === 'people'
+                    ? `M${from.x} ${from.y + 74} L${to.x} ${to.y - 32}`
+                    : `M${from.x} ${from.y} L${to.x} ${to.y}`
+                }
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1, transition: arrive(0) }}
                 exit={leave}

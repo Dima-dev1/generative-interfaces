@@ -25,6 +25,24 @@ const tree = (boss: string, ids: string[]) => ({
   links: ids.map((id) => ({ from: `person:${boss}`, to: `person:${id}` })),
 });
 
+/** The head, their leads and the decider's own people; the way to the decider is lit. */
+const organisation = (decider: string) => {
+  const head = company.people.find((p) => p.managerId === null)!;
+  const shown = company.people.filter(
+    (p) => p === head || p.managerId === head.id || p.managerId === decider,
+  );
+  return {
+    items: shown.map((p) => d.personItem(p.id)),
+    links: shown
+      .filter((p) => p !== head)
+      .map((p) => ({
+        from: `person:${p.managerId}`,
+        to: `person:${p.id}`,
+        state: p.id === decider ? ('lit' as const) : undefined,
+      })),
+  };
+};
+
 const santos = d.port('santos');
 const countries = new Set(company.farms.map((f) => f.country)).size;
 
@@ -153,7 +171,11 @@ const DRAFTS: Record<SceneId, () => Draft> = {
       money(d.substitute.extraPerWeek),
     ],
     items: choices,
-    links: choices.slice(1).map((c) => ({ from: 'stop', to: c.id })),
+    links: choices.slice(1).map((c) => ({
+      from: 'stop',
+      to: c.id,
+      state: c.id === 'colombian' ? 'lit' : undefined,
+    })),
     lit: ['colombian'],
     closedDays: d.CLOSED_DAYS,
     next: ['port-yes', 'first'],
@@ -161,10 +183,7 @@ const DRAFTS: Record<SceneId, () => Draft> = {
   'port-yes': () => ({
     diagram: 'people',
     say: [`{1}, our {2}, has to say yes.`, '', d.decider.name, d.decider.role.toLowerCase()],
-    ...tree(
-      d.decider.id,
-      company.people.filter((p) => p.managerId === d.decider.id).map((p) => p.id),
-    ),
+    ...organisation(d.decider.id),
     lit: [`person:${d.decider.id}`],
     next: ['supplier', 'risk'],
   }),
