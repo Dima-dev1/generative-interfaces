@@ -11,6 +11,7 @@
 .attention h3 {
   font-size: 0.875rem;
   font-weight: 500;
+  text-wrap: balance;
 }
 
 .attention ol {
@@ -29,10 +30,8 @@
 
 .segments {
   display: flex;
-  flex: 1;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 1rem;
+  gap: 1.25rem;
 }
 
 .segments .row:last-child {

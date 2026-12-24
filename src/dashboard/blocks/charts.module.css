@@ -2,7 +2,7 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  min-height: 18rem;
+  min-height: 15rem;
   padding: 0 3.5rem 0 3rem;
   font-size: 0.75rem;
 }
@@ -48,7 +48,6 @@
 
 .event {
   position: absolute;
-  bottom: 0;
   border-left: 1px solid var(--prior-1);
   padding-left: 0.25rem;
   line-height: 1rem;

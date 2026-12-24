@@ -11,7 +11,7 @@ export function summary(figures: Figure[], runwayMonths: number | null) {
       ? ''
       : `, ${year.tone === 'good' ? 'up' : 'down'} ${year.text.slice(1)} on a year earlier`;
   const result = byId('result').value;
-  const outcome = `the month ${result < 0 ? 'lost' : 'made'} ${format(Math.abs(result), 'money')}`;
+  const outcome = `the month made ${result < 0 ? 'an operating loss' : 'an operating profit'} of ${format(Math.abs(result), 'money')}`;
   const cash =
     runwayMonths === null
       ? 'cash is not falling'

@@ -53,6 +53,7 @@
 .main {
   width: 100%;
   max-width: 90rem;
+  margin-inline: auto;
   box-sizing: border-box;
   padding: 1.5rem 2rem 2rem;
 }

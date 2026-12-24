@@ -43,7 +43,7 @@ export function Trend(data: TrendData) {
     .filter((p) => p.i === points.length - 1 || p.month.endsWith(points.at(-1)!.month.slice(4)));
   return (
     <>
-      <div className={styles.chart} style={{ paddingTop: `${rows + 1.5}rem` }}>
+      <div className={styles.chart} style={{ paddingTop: `${rows + 0.5}rem` }}>
         <div className={styles.plot} role="img" aria-label="Annual recurring revenue by month">
           {axis.map((tick) => (
             <span key={tick} className={styles.grid} style={{ top: at(tick) }}>
@@ -54,7 +54,12 @@ export function Trend(data: TrendData) {
             <span
               key={e.month}
               className={styles.event}
-              style={{ left: `${e.x}%`, top: `${-(e.row + 1)}rem` }}
+              style={{
+                left: `${e.x}%`,
+                top: `${-(e.row + 1.25)}rem`,
+                // The marker stops short of the data line.
+                bottom: `calc(${(100 * (points.find((p) => p.month === e.month)?.value ?? 0)) / top}% + 0.5rem)`,
+              }}
               title={`${e.title}, ${monthName(e.month)}`}
             >
               {e.title}

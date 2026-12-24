@@ -36,6 +36,11 @@
   grid-column: span 12;
 }
 
+/* Plan and region stack beside the year chart, so no card is stretched around a short list. */
+.block[data-type='years'] {
+  grid-row: span 2;
+}
+
 .block[data-type='figures'] {
   padding: 0;
 }

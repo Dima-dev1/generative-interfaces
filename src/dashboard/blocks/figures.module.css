@@ -1,6 +1,6 @@
 .strip {
   display: grid;
-  grid-template-columns: 1.6fr repeat(5, minmax(0, 1fr));
+  grid-template-columns: 1.4fr repeat(5, minmax(0, 1fr));
   grid-template-rows: repeat(5, auto);
 }
 
@@ -10,7 +10,7 @@
   grid-template-rows: subgrid;
   align-items: baseline;
   row-gap: 0.25rem;
-  padding: 1rem;
+  padding: 1rem 0.75rem;
   border-left: 1px solid var(--border);
 }
 
@@ -41,6 +41,10 @@
 .note {
   font-size: 0.75rem;
   color: var(--muted);
+}
+
+.changes li {
+  white-space: nowrap;
 }
 
 .changes span {

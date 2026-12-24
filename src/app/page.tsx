@@ -14,9 +14,14 @@ const layout: Layout = [
     size: 'two-thirds',
   },
   { type: 'attention', title: 'Needs attention', source: 'attention', size: 'third' },
-  { type: 'years', title: 'Revenue, year against year', source: 'revenue-by-year', size: 'medium' },
-  { type: 'breakdown', title: 'Revenue by plan', source: 'revenue-by-plan', size: 'small' },
-  { type: 'breakdown', title: 'Revenue by region', source: 'revenue-by-region', size: 'small' },
+  {
+    type: 'years',
+    title: 'Revenue, year against year',
+    source: 'revenue-by-year',
+    size: 'two-thirds',
+  },
+  { type: 'breakdown', title: 'Revenue by plan', source: 'revenue-by-plan', size: 'third' },
+  { type: 'breakdown', title: 'Revenue by region', source: 'revenue-by-region', size: 'third' },
 ];
 
 export default function Home() {
