@@ -1,13 +1,14 @@
 // Layouts are pure: (scene, size) → items with ids and positions.
 import type { DiagramName, Scene, SceneItem } from '../contracts/scene.ts';
 import type { ShapeName } from '../design/shapes.ts';
+import { centreOf, closedPort, spot } from '../globe/view.ts';
 
 export interface Size {
   width: number;
   height: number;
 }
 export type Placed = SceneItem & { x: number; y: number; shape: ShapeName; named: boolean };
-export type Layout = (scene: Scene, size: Size) => Placed[];
+export type Layout = (scene: Scene, size: Size, turn?: number) => Placed[];
 
 const shapeOf = ({ id }: SceneItem): ShapeName => {
   const kinds: [RegExp, ShapeName][] = [
@@ -49,36 +50,27 @@ const grid: Layout = (scene, size) => {
   });
 };
 
-/** Radius and centre of the simple globe: it runs off the bottom edge. */
-export const globeFrame = (size: Size) => {
+/** Radius and centre of the globe: it runs off the bottom edge, closer on a closed port. */
+export const globeFrame = (size: Size, scene: Scene) => {
   const box = area(size);
-  const r = Math.min(box.width, size.height) * 0.55;
+  const r = Math.min(box.width, size.height) * (closedPort(scene) ? 0.75 : 0.55);
   return { r, cx: box.x + box.width / 2, cy: size.height - r * 0.75 };
 };
 
-const globe: Layout = (scene, size) => {
-  const { r, cx, cy } = globeFrame(size);
-  const rad = Math.PI / 180;
-  // Turned to the lit place, so it is on the side that faces us.
-  const turn = scene.data.items.find((item) => item.id === scene.lit[0])?.at?.[1] ?? -45;
-  const [lat0, lon0] = [15 * rad, (turn + 20) * rad];
-  return scene.data.items.map((item) => {
-    const [lat, lon] = (item.at ?? [0, 0]).map((v) => v * rad);
+const globe = (scene: Scene, size: Size, turn = 0): Placed[] => {
+  const frame = globeFrame(size, scene);
+  const centre = centreOf(scene, turn);
+  return scene.data.items.flatMap((item) => {
+    const point = spot(item.at ?? [0, 0], centre, frame);
+    if (!point) return [];
+    const [x, y] = point;
     const dot = !scene.lit.includes(item.id);
-    return {
-      ...item,
-      x: cx + r * Math.cos(lat) * Math.sin(lon - lon0),
-      y:
-        cy -
-        r *
-          (Math.cos(lat0) * Math.sin(lat) - Math.sin(lat0) * Math.cos(lat) * Math.cos(lon - lon0)),
-      shape: dot ? 'dot' : shapeOf(item),
-      named: !dot,
-    };
+    return [{ ...item, x, y, shape: dot ? 'dot' : shapeOf(item), named: !dot }];
   });
 };
 
 const LAYOUTS: Partial<Record<DiagramName, Layout>> = { globe };
 
 /** Diagrams without a layout of their own use the grid. */
-export const layout: Layout = (scene, size) => (LAYOUTS[scene.diagram] ?? grid)(scene, size);
+export const layout = (scene: Scene, size: Size, turn?: number) =>
+  (LAYOUTS[scene.diagram] ?? grid)(scene, size, turn);

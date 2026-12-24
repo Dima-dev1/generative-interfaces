@@ -5,6 +5,9 @@ import { createContext, type ReactNode, useContext, useEffect, useState } from '
 import type { Scene } from '../contracts/scene.ts';
 import { SHAPES } from '../design/shapes.ts';
 import { FADE, MOTION, ORDER, STAGGER } from '../design/tokens.ts';
+import { Globe } from '../globe/Globe.tsx';
+import { closedPort } from '../globe/view.ts';
+import { useTurn } from './useTurn.ts';
 import { globeFrame, layout, type Size } from './registry.ts';
 
 const SetScene = createContext<(scene: Scene | null) => void>(() => {});
@@ -28,7 +31,8 @@ export function Stage({ children }: { children: ReactNode }) {
     return () => window.removeEventListener('resize', read);
   }, []);
 
-  const items = scene ? layout(scene, size) : [];
+  const turn = useTurn(!still && scene?.diagram === 'globe' && !closedPort(scene));
+  const items = scene ? layout(scene, size, turn) : [];
   const at = new Map(items.map((item) => [item.id, item]));
   const ember = scene && at.get(scene.lit[0]);
   // Reduced motion: a new key per scene, so old and new cross-fade and nothing travels.
@@ -36,12 +40,17 @@ export function Stage({ children }: { children: ReactNode }) {
   const arrive = (i: number) =>
     still ? { duration: FADE } : { ...MOTION.arrive, delay: ORDER.arrive + i * STAGGER };
   const leave = { opacity: 0, transition: still ? { duration: FADE } : MOTION.leave };
-  const travel = { ...MOTION.travel, delay: ORDER.travel };
+  // While the globe turns, places follow it at once.
+  const travel = turn
+    ? { duration: 0.2, ease: 'linear' as const }
+    : { ...MOTION.travel, delay: ORDER.travel };
 
   return (
     <SetScene.Provider value={setScene}>
       <svg className="stage wide" aria-hidden="true">
-        {scene?.diagram === 'globe' && <circle className="shape" {...globeFrame(size)} />}
+        {scene?.diagram === 'globe' && (
+          <Globe scene={scene} frame={globeFrame(size, scene)} turn={turn} />
+        )}
         <AnimatePresence>
           {scene?.data.links.map((link) => {
             const from = at.get(link.from)!;
