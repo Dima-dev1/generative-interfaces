@@ -68,7 +68,7 @@ function leavers(rows: LostCustomer[], period: string, limit: number): ListData 
   const shown = [...rows].sort((a, b) => b.mrr - a.mrr).slice(0, limit);
   const count = shown.length < rows.length ? `${shown.length} largest of ${rows.length}` : 'All';
   return {
-    columns: ['Customer', 'Plan', 'Region', 'Monthly revenue'],
+    columns: ['Customer', 'Plan', 'Region', 'Per month'],
     rows: shown.map((c) => [c.name, names[c.plan], names[c.region], format(c.mrr, 'money')]),
     note: `${count} customers lost in ${period}.`,
   };
@@ -138,7 +138,7 @@ export function topicTotals(d: Dataset, period: Month[]) {
       d.support.filter((r) => r.topic === id && period.includes(r.month)),
       (r) => r.opened,
     ),
-  }));
+  })).sort((a, b) => b.opened - a.opened);
 }
 
 /** A ticket measure averaged over the tickets resolved in the month. */

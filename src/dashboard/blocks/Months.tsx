@@ -27,11 +27,11 @@ export function Months({
   const least = Math.min(...values);
   const most = Math.max(...values);
   const spread = most - least || Math.abs(most) || 1;
-  const axis = ticks(most);
+  const axis = ticks(most, 4, unit === 'count');
   const low = columns ? Math.min(0, least) : least - spread * 0.2;
   const high = columns ? axis.at(-1)! : most + spread * 0.2;
   const at = (value: number) => (100 * (value - low)) / (high - low);
-  const every = Math.ceil(months.length / 8);
+  const every = Math.ceil(months.length / 4);
   const shown = columns ? axis : [least, most];
   return (
     <>
@@ -48,7 +48,7 @@ export function Months({
       <div className={styles.plot}>
         {shown.map((tick) => (
           <span key={tick} className={styles.tick} style={{ bottom: `${at(tick)}%` }}>
-            <span>{columns ? formatTick(tick) : formatUnit(tick, unit)}</span>
+            <span>{unit === 'money' ? formatTick(tick) : formatUnit(tick, unit)}</span>
           </span>
         ))}
         {!columns && (
@@ -110,7 +110,7 @@ export function Months({
             return (
               <li key={month}>
                 {select ? (
-                  <Link {...state} href={select.href(month)} scroll={false}>
+                  <Link {...state} href={select.href(month)} scroll={false} prefetch={false}>
                     {inside}
                   </Link>
                 ) : (
@@ -128,11 +128,11 @@ export function Months({
           <span key={month}>{(months.length - 1 - m) % every ? '' : shortMonth(month)}</span>
         ))}
       </p>
-      {marks.map((mark) => (
-        <p key={mark.month} className={styles.mark}>
-          {monthName(mark.month)}: {mark.title}
+      {marks.length > 0 && (
+        <p className={styles.mark}>
+          {marks.map((mark) => `${monthName(mark.month)}: ${mark.title}`).join(' · ')}
         </p>
-      ))}
+      )}
     </>
   );
 }

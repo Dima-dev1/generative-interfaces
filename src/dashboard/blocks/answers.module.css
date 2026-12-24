@@ -11,7 +11,7 @@
 .key [data-series='2'],
 .plot [data-series='2'],
 .bars [data-series='2'] {
-  --series: var(--bad);
+  --series: var(--prior-2);
 }
 .key [data-series='3'],
 .plot [data-series='3'],
@@ -134,6 +134,12 @@
   display: flex;
   justify-content: center;
   white-space: nowrap;
+}
+.xAxis span:last-child {
+  justify-content: flex-end;
+}
+.mark {
+  font-size: 0.75rem;
 }
 .mark,
 .note {

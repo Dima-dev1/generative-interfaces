@@ -62,7 +62,7 @@ export function Ask() {
           </div>
         )}
       </div>
-      <Questions ids={ids.slice(0, MAIN_SUGGESTIONS)} />
+      {!nearest && <Questions ids={ids.slice(0, MAIN_SUGGESTIONS)} />}
       <details className={styles.more}>
         <summary>{ids.length - MAIN_SUGGESTIONS} more questions</summary>
         <Questions ids={ids.slice(MAIN_SUGGESTIONS)} />

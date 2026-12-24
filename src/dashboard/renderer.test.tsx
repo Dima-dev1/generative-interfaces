@@ -1,3 +1,4 @@
+import { ticks } from './scale.ts';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { Dashboard } from './Dashboard.tsx';
@@ -91,4 +92,22 @@ describe('answer blocks', () => {
     expect(picked).toContain('<td>2025-04</td>');
     expect(picked).not.toContain('not available');
   });
+});
+
+it('labels a chart of counts with whole numbers, never money', () => {
+  const data = {
+    unit: 'count',
+    months: ['2025-01', '2025-02'],
+    series: [{ name: 'Lost customers', values: [3, 10] }],
+    marks: [],
+  };
+  const html = renderToStaticMarkup(
+    <Dashboard
+      layout={[{ type: 'months', title: 'T', source: 's', size: 'full' }]}
+      sources={{ s: () => data }}
+    />,
+  );
+  expect(html).not.toContain('£');
+  expect(ticks(10, 4, true)).toEqual([0, 5, 10]);
+  expect(ticks(2, 4, true)).toEqual([0, 1, 2]);
 });
