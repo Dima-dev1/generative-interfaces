@@ -60,7 +60,10 @@ describe('agreements, all 48 months', () => {
       for (const { plan, region } of segments) {
         const won = d.deals.filter(
           (x) =>
-            x.stage === 'won' && x.closed!.startsWith(month) && x.plan === plan && x.region === region,
+            x.stage === 'won' &&
+            x.closed!.startsWith(month) &&
+            x.plan === plan &&
+            x.region === region,
         );
         const row = at(d.mrr, month).find((r) => r.plan === plan && r.region === region)!;
         expect(sum(won, (x) => x.mrr)).toBe(row.added);
@@ -87,7 +90,9 @@ describe('agreements, all 48 months', () => {
       const total = c.hosting + c.support + c.sales + c.marketing + c.research + c.administration;
       const income = metrics.revenue(d, month);
       expect(metrics.totalCosts(d, month)).toBe(total);
-      expect(metrics.grossMargin(d, [month])).toBeCloseTo((income - c.hosting - c.support) / income);
+      expect(metrics.grossMargin(d, [month])).toBeCloseTo(
+        (income - c.hosting - c.support) / income,
+      );
       expect(metrics.operatingResult(d, month)).toBe(income - total);
       const spend = sum(at(d.campaigns, month), (r) => r.spend);
       expect(spend + payroll('marketing')).toBe(c.marketing);

@@ -53,7 +53,7 @@ const targetMrr = (index: number) => {
   return MRR_PATH[year] + ((MRR_PATH[year + 1] - MRR_PATH[year]) * done) / all;
 };
 
-const BASE_MRR: Record<Plan, number> = { team: 550, business: 2_300, enterprise: 8_500 };
+const BASE_MRR: Record<Plan, number> = { team: 510, business: 2_100, enterprise: 7_900 };
 const PLAN_WEIGHTS = [52, 37, 11];
 const CHURN: Record<Plan, number> = { team: 0.0095, business: 0.0068, enterprise: 0.0035 };
 const CYCLE_DAYS: Record<Plan, number> = { team: 38, business: 68, enterprise: 125 };
@@ -65,19 +65,77 @@ const regionWeights = (index: number) => [
 ];
 
 const NAME_START = [
-  'Alder', 'Bramble', 'Cinder', 'Drift', 'Ember', 'Fallow', 'Gorse', 'Harbour', 'Ivory', 'Juniper',
-  'Kestrel', 'Lantern', 'Marlow', 'Nettle', 'Orchard', 'Pennant', 'Quill', 'Rowan', 'Sable', 'Thistle',
-  'Umber', 'Vellum', 'Willow', 'Yarrow', 'Zephyr', 'Copper', 'Heron', 'Larch', 'Mosaic', 'Tidal',
+  'Alder',
+  'Bramble',
+  'Cinder',
+  'Drift',
+  'Ember',
+  'Fallow',
+  'Gorse',
+  'Harbour',
+  'Ivory',
+  'Juniper',
+  'Kestrel',
+  'Lantern',
+  'Marlow',
+  'Nettle',
+  'Orchard',
+  'Pennant',
+  'Quill',
+  'Rowan',
+  'Sable',
+  'Thistle',
+  'Umber',
+  'Vellum',
+  'Willow',
+  'Yarrow',
+  'Zephyr',
+  'Copper',
+  'Heron',
+  'Larch',
+  'Mosaic',
+  'Tidal',
 ];
 const NAME_END = [
-  'Analytics', 'Bank', 'Cloud', 'Commerce', 'Data', 'Digital', 'Energy', 'Freight', 'Games', 'Group',
-  'Health', 'Labs', 'Logistics', 'Media', 'Mobility', 'Networks', 'Pay', 'Retail', 'Robotics', 'Software',
-  'Studios', 'Systems', 'Travel', 'Works',
+  'Analytics',
+  'Bank',
+  'Cloud',
+  'Commerce',
+  'Data',
+  'Digital',
+  'Energy',
+  'Freight',
+  'Games',
+  'Group',
+  'Health',
+  'Labs',
+  'Logistics',
+  'Media',
+  'Mobility',
+  'Networks',
+  'Pay',
+  'Retail',
+  'Robotics',
+  'Software',
+  'Studios',
+  'Systems',
+  'Travel',
+  'Works',
 ];
 const PLACE: string[] = ['', ' North', ' Europe', ' Global', ' Partners', ' One'];
 const OWNERS = [
-  'Ada Fenwick', 'Ben Okafor', 'Carla Niemann', 'Dev Raman', 'Elin Sandberg', 'Finn Gallagher',
-  'Greta Vogel', 'Hugo Marsh', 'Isla Drummond', 'Jonas Lind', 'Kira Baptiste', 'Leo Hartmann',
+  'Ada Fenwick',
+  'Ben Okafor',
+  'Carla Niemann',
+  'Dev Raman',
+  'Elin Sandberg',
+  'Finn Gallagher',
+  'Greta Vogel',
+  'Hugo Marsh',
+  'Isla Drummond',
+  'Jonas Lind',
+  'Kira Baptiste',
+  'Leo Hartmann',
 ];
 const CAMPAIGNS = [
   ['Always-on search', 'search'],
@@ -120,6 +178,12 @@ export function simulate(): Dataset {
     };
   };
   const newPlan = () => random.weighted(PLANS, PLAN_WEIGHTS);
+  // New customers take plans in an even sequence, so the average deal does not swing with luck.
+  let sequence = 0;
+  const nextPlan = (): Plan => {
+    const share = (++sequence * 0.6180339887) % 1;
+    return share < 0.52 ? 'team' : share < 0.89 ? 'business' : 'enterprise';
+  };
   const newSize = (plan: Plan) => BASE_MRR[plan] * random.between(0.55, 1.45);
 
   const large = { ...account('enterprise', 'dach', 82_000, -30), large: true };
@@ -127,14 +191,28 @@ export function simulate(): Dataset {
   let total = large.mrr;
   while (total < MRR_PATH[0]) {
     const plan = newPlan();
-    const item = account(plan, random.weighted(REGIONS, regionWeights(0)), newSize(plan), -random.int(1, 60));
+    const item = account(
+      plan,
+      random.weighted(REGIONS, regionWeights(0)),
+      newSize(plan),
+      -random.int(1, 60),
+    );
     accounts.push(item);
     total += item.mrr;
   }
 
   const data: Dataset = {
-    mrr: [], customerCounts: [], customers: [], deals: [], costs: [], headcount: [],
-    cash: [], support: [], campaigns: [], product: [], events: [],
+    mrr: [],
+    customerCounts: [],
+    customers: [],
+    deals: [],
+    costs: [],
+    headcount: [],
+    cash: [],
+    support: [],
+    campaigns: [],
+    product: [],
+    events: [],
   };
 
   let dealCount = 0;
@@ -164,7 +242,18 @@ export function simulate(): Dataset {
     for (const plan of PLANS) {
       for (const region of REGIONS) {
         const key = `${plan}/${region}`;
-        mrrRows.set(key, { month, plan, region, opening: 0, added: 0, expansion: 0, contraction: 0, churned: 0, closing: 0, services: 0 });
+        mrrRows.set(key, {
+          month,
+          plan,
+          region,
+          opening: 0,
+          added: 0,
+          expansion: 0,
+          contraction: 0,
+          churned: 0,
+          closing: 0,
+          services: 0,
+        });
         countRows.set(key, { month, plan, region, opening: 0, added: 0, lost: 0, closing: 0 });
       }
     }
@@ -200,7 +289,7 @@ export function simulate(): Dataset {
     // Contraction and expansion
     const movable = accounts.filter((a) => !a.large);
     const contract = (pool: Account[], goal: number) => {
-      for (let done = 0; done < goal; ) {
+      for (let done = 0; done < goal;) {
         const a = random.pick(pool);
         const amount = Math.round(a.mrr * random.between(0.08, 0.25));
         a.mrr -= amount;
@@ -214,7 +303,7 @@ export function simulate(): Dataset {
       contract(team, team.reduce((sum, a) => sum + a.mrr, 0) * 0.012);
     }
     const expansionGoal = openingMrr * (0.018 - (0.0035 * t) / MONTHS) * noise(0.12);
-    for (let done = 0; done < expansionGoal; ) {
+    for (let done = 0; done < expansionGoal;) {
       const a = random.pick(movable);
       const amount = Math.round(a.mrr * random.between(0.06, 0.24));
       a.mrr += amount;
@@ -229,9 +318,11 @@ export function simulate(): Dataset {
     let newCustomers = 0;
     let services = 0;
     while (added < goal) {
-      const plan = newPlan();
-      const region = random.weighted(REGIONS, regionWeights(t));
-      const a = account(plan, region, newSize(plan) * (t >= PRICE_CHANGE ? 1.16 : 1), t);
+      const plan = nextPlan();
+      // The first new customers of April 2024 are the Nordics launch.
+      const region: Region =
+        t === NORDICS && newCustomers < 3 ? 'nordics' : random.weighted(REGIONS, regionWeights(t));
+      const a = account(plan, region, newSize(plan) * (t >= PRICE_CHANGE ? 1.24 : 1), t);
       accounts.push(a);
       added += a.mrr;
       newCustomers += 1;
@@ -241,7 +332,15 @@ export function simulate(): Dataset {
       mrrOf(a).services += fee;
       services += fee;
       const closed = dayIn(t, random.int(1, 28));
-      const base = { company: a.name, stage: 'won' as const, mrr: a.mrr, region, plan, created: createdBefore(closed, plan, region), closed };
+      const base = {
+        company: a.name,
+        stage: 'won' as const,
+        mrr: a.mrr,
+        region,
+        plan,
+        created: createdBefore(closed, plan, region),
+        closed,
+      };
       deal(base);
     }
     // About three lost deals for every won one.
@@ -251,8 +350,16 @@ export function simulate(): Dataset {
       const region = random.weighted(REGIONS, regionWeights(t));
       const closed = dayIn(t, random.int(1, 28));
       const company = `${random.pick(NAME_START)} ${random.pick(NAME_END)}`;
-      const mrr = Math.round(newSize(plan) * (t >= PRICE_CHANGE ? 1.16 : 1));
-      deal({ company, stage: 'lost', mrr, region, plan, created: createdBefore(closed, plan, region), closed });
+      const mrr = Math.round(newSize(plan) * (t >= PRICE_CHANGE ? 1.24 : 1));
+      deal({
+        company,
+        stage: 'lost',
+        mrr,
+        region,
+        plan,
+        created: createdBefore(closed, plan, region),
+        closed,
+      });
     }
 
     for (const row of mrrRows.values()) {
@@ -269,8 +376,20 @@ export function simulate(): Dataset {
 
     // Headcount: steady hiring, then a slowdown.
     const heads = 150 + 4.8 * Math.min(t, SLOWDOWN - 1) + 1.7 * Math.max(0, t - SLOWDOWN + 1);
-    const shares: Record<Department, number> = { support: 0.18, sales: 0.23, marketing: 0.09, research: 0.38, administration: 0.12 };
-    const perHead: Record<Department, number> = { support: 4_700, sales: 6_900, marketing: 6_000, research: 7_300, administration: 5_800 };
+    const shares: Record<Department, number> = {
+      support: 0.18,
+      sales: 0.23,
+      marketing: 0.09,
+      research: 0.38,
+      administration: 0.12,
+    };
+    const perHead: Record<Department, number> = {
+      support: 4_700,
+      sales: 6_900,
+      marketing: 6_000,
+      research: 7_300,
+      administration: 5_800,
+    };
     const payroll = {} as Record<Department, number>;
     for (const department of DEPARTMENTS) {
       const headcount = Math.round(heads * shares[department]);
@@ -283,23 +402,35 @@ export function simulate(): Dataset {
     const margin = -0.29 + (0.285 * t) / (MONTHS - 1) + random.between(-0.01, 0.01);
     const hosting = Math.round(revenue * 0.165 * noise(0.04));
     const support = payroll.support + Math.round(revenue * 0.022 * noise(0.08));
-    const fixed = hosting + support + payroll.sales + payroll.marketing + payroll.research + payroll.administration;
+    const fixed =
+      hosting +
+      support +
+      payroll.sales +
+      payroll.marketing +
+      payroll.research +
+      payroll.administration;
     const other = Math.max(revenue * (1 - margin) - fixed, revenue * 0.1);
-    const spend = Math.round(other * 0.4);
+    const spend = Math.round(other * 0.36);
     const costs = {
       month,
       hosting,
       support,
-      sales: payroll.sales + Math.round(other * 0.23),
+      sales: payroll.sales + Math.round(other * 0.21),
       marketing: payroll.marketing + spend,
-      research: payroll.research + Math.round(other * 0.16),
-      administration: payroll.administration + Math.round(other * 0.21),
+      research: payroll.research + Math.round(other * 0.19),
+      administration: payroll.administration + Math.round(other * 0.24),
     };
     data.costs.push(costs);
 
     const billed = Math.round(revenue * noise(0.02));
     const collected = Math.round(receivables * 0.8 + billed * 0.15);
-    const moneyOut = costs.hosting + costs.support + costs.sales + costs.marketing + costs.research + costs.administration;
+    const moneyOut =
+      costs.hosting +
+      costs.support +
+      costs.sales +
+      costs.marketing +
+      costs.research +
+      costs.administration;
     data.cash.push({
       month,
       opening: cash,
@@ -319,7 +450,8 @@ export function simulate(): Dataset {
     for (const [topicIndex, topic] of TOPICS.entries()) {
       for (const [level, priority] of PRIORITIES.entries()) {
         const key = `${topic}/${priority}`;
-        const rate = 0.9 * [0.3, 0.2, 0.22, 0.13, 0.15][topicIndex] * [0.08, 0.22, 0.45, 0.25][level];
+        const rate =
+          0.9 * [0.3, 0.2, 0.22, 0.13, 0.15][topicIndex] * [0.08, 0.22, 0.45, 0.25][level];
         const opened = Math.round(customers * rate * noise(0.12) * (outage ? 1.7 : 1));
         const before = backlog.get(key) ?? Math.round(opened * 0.15);
         const after = Math.round(opened * (outage ? 0.3 : 0.15) * noise(0.3));
@@ -335,7 +467,9 @@ export function simulate(): Dataset {
           backlog: before + opened - resolved,
           firstReplyHours: Number(firstReply.toFixed(2)),
           resolutionHours: Number((firstReply * random.between(5, 7)).toFixed(1)),
-          satisfaction: Number((4.35 + random.between(-0.12, 0.12) - (outage ? 0.6 : 0)).toFixed(2)),
+          satisfaction: Number(
+            (4.35 + random.between(-0.12, 0.12) - (outage ? 0.6 : 0)).toFixed(2),
+          ),
         });
       }
     }
@@ -352,7 +486,15 @@ export function simulate(): Dataset {
     for (const [i, [campaign, channel]] of CAMPAIGNS.entries()) {
       const leads = Math.round((spends[i] / 260) * noise(0.2));
       const qualifiedLeads = Math.max(wins[i], Math.round(leads * random.between(0.22, 0.38)));
-      data.campaigns.push({ month, campaign, channel, spend: spends[i], leads: Math.max(leads, qualifiedLeads), qualifiedLeads, wonCustomers: wins[i] });
+      data.campaigns.push({
+        month,
+        campaign,
+        channel,
+        spend: spends[i],
+        leads: Math.max(leads, qualifiedLeads),
+        qualifiedLeads,
+        wonCustomers: wins[i],
+      });
     }
 
     data.product.push({
@@ -372,14 +514,23 @@ export function simulate(): Dataset {
     const created = addDays('2026-11-30', -random.int(0, CYCLE_DAYS[plan]));
     const company = `${random.pick(NAME_START)} ${random.pick(NAME_END)}`;
     const stage = random.weighted(stages, [50, 30, 20]);
-    deal({ company, stage, mrr: Math.round(newSize(plan) * 1.16), region, plan, created, closed: null });
+    deal({
+      company,
+      stage,
+      mrr: Math.round(newSize(plan) * 1.24),
+      region,
+      plan,
+      created,
+      closed: null,
+    });
   }
 
   data.customers = accounts.map((a): Customer => {
     const usageTrend = Number(random.between(-0.35, 0.45).toFixed(2));
     const openTickets = random.weighted([0, 1, 2, 3, 4, 6], [50, 22, 13, 8, 5, 2]);
     const satisfaction = Number(random.between(3.2, 5).toFixed(1));
-    const signals = Number(usageTrend < -0.15) + Number(openTickets >= 3) + Number(satisfaction < 3.8);
+    const signals =
+      Number(usageTrend < -0.15) + Number(openTickets >= 3) + Number(satisfaction < 3.8);
     // Renewal is the first contract anniversary after the data ends.
     const anniversary = Number(monthAt(a.since).slice(5));
     const renewalYear = anniversary === 12 ? 2026 : 2027;
