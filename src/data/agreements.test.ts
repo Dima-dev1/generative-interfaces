@@ -162,3 +162,18 @@ it('customer records agree with the support backlog and pipeline names', () => {
   const names = new Set(d.customers.map((c) => c.name));
   expect(d.deals.filter((d) => d.stage !== 'won' && names.has(d.company))).toEqual([]);
 });
+
+describe('lost customers', () => {
+  it('agree with lost counts and churned revenue per month, plan and region', () => {
+    const key = (r: { month: string; plan: string; region: string }) =>
+      `${r.month}/${r.plan}/${r.region}`;
+    const count = new Map<string, number>();
+    const money = new Map<string, number>();
+    for (const c of d.lostCustomers) {
+      count.set(key(c), (count.get(key(c)) ?? 0) + 1);
+      money.set(key(c), (money.get(key(c)) ?? 0) + c.mrr);
+    }
+    for (const row of d.customerCounts) expect(count.get(key(row)) ?? 0).toBe(row.lost);
+    for (const row of d.mrr) expect(money.get(key(row)) ?? 0).toBe(row.churned);
+  });
+});

@@ -80,6 +80,7 @@ export function simulate(): Dataset {
     mrr: [],
     customerCounts: [],
     customers: [],
+    lostCustomers: [],
     deals: [],
     costs: [],
     headcount: [],
@@ -135,6 +136,8 @@ export function simulate(): Dataset {
       gone.add(a);
       mrrOf(a).churned += a.mrr;
       countOf(a).lost += 1;
+      const { name, plan, region, mrr } = a;
+      data.lostCustomers.push({ month, name, plan, region, mrr });
     };
     for (const plan of PLANS) {
       const pool = accounts.filter((a) => a.plan === plan && !a.large);
