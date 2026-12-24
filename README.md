@@ -6,6 +6,10 @@ The product is Norvane, a dashboard for an invented infrastructure monitoring co
 years of generated data. So far it has the data, the measures, the question list, the layout
 renderer and the Management dashboard: six headline figures, ARR over 48 months, revenue year
 against year and by plan and region, and what needs attention. The other departments are not built.
+
+You can also ask a question. Ten are prepared: pick one or type it, and the screen rebuilds itself to
+answer it. These layouts are prepared for these questions. Choosing them with AI comes next.
+
 There is no AI, database or login yet. The build downloads the typeface once and the app serves it
 itself.
 
