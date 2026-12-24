@@ -6,8 +6,9 @@ import { placeEvents } from '../dashboard/blocks/Trend.tsx';
 import { blockTypes, sources } from '../dashboard/registry.tsx';
 import type { TrendData } from '../dashboard/types.ts';
 import { attention } from './attention.ts';
-import { change, headlines } from './changes.ts';
+import { change, headlines, runwayNote } from './changes.ts';
 import { format, formatTick } from './format.ts';
+import { summary } from './summary.ts';
 
 const customer = (name: string, mrr: number, renewalDate: string, status = 'at-risk') =>
   ({ name, mrr, renewalDate, health: { status } }) as Customer;
@@ -107,10 +108,18 @@ describe('measures', () => {
     expect(years.match(/<tr/g)).toHaveLength(13);
     const plans = draw('breakdown', 'revenue-by-plan');
     expect(plans.match(/£/g)!.length).toBeGreaterThanOrEqual(6);
-    expect(plans).toContain('FY2025 (grey)');
+    expect(plans).toMatch(/>FY2026<\/span><span[^>]*>FY2025<\/span>/);
     expect(years).toContain('December to November');
     expect(renderToStaticMarkup(blockTypes.attention({ items: [] }))).toContain(
       'Nothing needs attention',
     );
+  });
+
+  it('gives a runway above 60 months in words and a shorter one in months', () => {
+    const figures = headlines(dataset, '2026-11');
+    expect(runwayNote(60)).toBe('60 months of runway');
+    expect(summary(figures, 60)).toContain('cash runway is 60 months.');
+    expect(runwayNote(60.5)).toBe('More than 5 years of cash');
+    expect(summary(figures, 60.5)).toContain('there is more than 5 years of cash.');
   });
 });

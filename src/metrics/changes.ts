@@ -52,10 +52,15 @@ export function change(
   return { against, text, tone };
 }
 
+/** Beyond this a month count says nothing more, so it is given in words. */
+const LONG_RUNWAY = 60;
+
+export const isLongRunway = (months: number) => months > LONG_RUNWAY;
+
 export function runwayNote(months: number | null) {
-  return months === null
-    ? 'Not falling on a 3-month view'
-    : `${Math.floor(months)} months of runway`;
+  if (months === null) return 'Not falling on a 3-month view';
+  if (isLongRunway(months)) return 'More than 5 years of cash';
+  return `${Math.floor(months)} months of runway`;
 }
 
 export function headlines(d: Dataset, month: Month): Figure[] {

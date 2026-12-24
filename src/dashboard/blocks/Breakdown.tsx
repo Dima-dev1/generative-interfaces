@@ -17,8 +17,8 @@ export function Breakdown({ current, previous, segments }: BreakdownData) {
   return (
     <>
       <p className={styles.key}>
-        <span className={styles.nowKey}>{current} (teal)</span> against{' '}
-        <span className={styles.thenKey}>{previous} (grey)</span>
+        <span className={styles.nowKey}>{current}</span>
+        <span className={styles.thenKey}>{previous}</span>
       </p>
       <ul className={styles.segments}>
         {segments.map((s) => (

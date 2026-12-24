@@ -1,5 +1,5 @@
 // One plain sentence about the month.
-import type { Figure } from './changes.ts';
+import { isLongRunway, type Figure } from './changes.ts';
 import { format } from './format.ts';
 
 export function summary(figures: Figure[], runwayMonths: number | null) {
@@ -15,6 +15,8 @@ export function summary(figures: Figure[], runwayMonths: number | null) {
   const cash =
     runwayMonths === null
       ? 'cash is not falling'
-      : `cash runway is ${Math.floor(runwayMonths)} months`;
+      : isLongRunway(runwayMonths)
+        ? 'there is more than 5 years of cash'
+        : `cash runway is ${Math.floor(runwayMonths)} months`;
   return `Annual recurring revenue is ${format(arr.value, 'money')}${movement}; ${outcome} and ${cash}.`;
 }
