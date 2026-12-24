@@ -8,7 +8,12 @@ const NEAREST = 3;
 
 /** Other ways to ask each prepared question. */
 const wordings: Record<string, string[]> = {
-  'support-9': ['why did churn rise', 'what caused the churn increase', 'why did customers leave'],
+  'support-9': [
+    'why did churn rise',
+    'why did more customers leave',
+    'what caused the churn increase',
+    'why did customers leave',
+  ],
   'management-4': ['net revenue retention', 'keep existing customers'],
   'management-6': ['cash runway', 'runway', 'how long does the cash last'],
   'management-7': ['growth by region', 'what regions grow'],

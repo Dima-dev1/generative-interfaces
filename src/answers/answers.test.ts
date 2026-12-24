@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { blockTypes, sources } from '../dashboard/registry.tsx';
 import { BLOCK_SIZES } from '../dashboard/types.ts';
 import { followUps, pickIds, prepared, screens, sentence } from './index.ts';
+import { questions } from '../questions/index.ts';
 
 /** The dashboard's sources, as laid out in src/app/page.tsx. */
 const DASHBOARD = [
@@ -18,7 +19,7 @@ describe('answer screens', () => {
   it('has one layout per prepared question, no two the same', () => {
     expect(screens.map((s) => s.id).sort()).toEqual(prepared.map((q) => q.id).sort());
     expect(prepared).toHaveLength(10);
-    expect(prepared[0].text).toBe('Why did churn rise in spring 2025?');
+    expect(prepared[0].text).toBe('Why did more customers leave in spring 2025?');
     expect(new Set(screens.map((s) => JSON.stringify(s.blocks))).size).toBe(10);
   });
 
@@ -69,4 +70,15 @@ describe('answer screens', () => {
     expect(pickIds('management-7')).toContain('dach');
     expect(pickIds('management-6')).toEqual([]);
   });
+});
+
+it('uses plain words: no question, title or sentence says "churn"', () => {
+  const read = [
+    ...questions.map((q) => q.text),
+    ...prepared.flatMap(({ id }) => [
+      sentence(id),
+      ...screens.find((s) => s.id === id)!.blocks.map((b) => b.title),
+    ]),
+  ];
+  for (const text of read) expect(text).not.toMatch(/churn/i);
 });

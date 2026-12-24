@@ -50,7 +50,7 @@ describe('answer sources', () => {
   });
 
   it('agree with the data set', () => {
-    const lost = read<MonthsData>('customer-churn').series[0].values;
+    const lost = read<MonthsData>('customers-lost').series[0].values;
     expect(lost.reduce((a, b) => a + b)).toBe(dataset.lostCustomers.length);
   });
 

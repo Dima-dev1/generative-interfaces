@@ -161,7 +161,7 @@ export const lostCount = (d: Dataset, month: Month) =>
   sumIn(d.customerCounts, month, (r) => r.lost);
 
 export const answerSources: Record<string, (d: Dataset, pick?: string) => unknown> = {
-  'customer-churn': (d) => monthly(d, 'count', [['Customers lost', (m) => lostCount(d, m)]]),
+  'customers-lost': (d) => monthly(d, 'count', [['Customers lost', (m) => lostCount(d, m)]]),
   'who-left': (d, pick) => {
     const month = known(months(d), pick);
     const period = month ? [month] : afterOutage(d);
@@ -188,7 +188,7 @@ export const answerSources: Record<string, (d: Dataset, pick?: string) => unknow
     monthly(d, 'money', [
       ['Expansion', (m) => sumIn(d.mrr, m, (r) => r.expansion)],
       ['Contraction', (m) => sumIn(d.mrr, m, (r) => r.contraction)],
-      ['Churn', (m) => sumIn(d.mrr, m, (r) => r.churned)],
+      ['Revenue lost', (m) => sumIn(d.mrr, m, (r) => r.churned)],
     ]),
   'largest-losses': (d, pick) => {
     const month = known(months(d), pick);

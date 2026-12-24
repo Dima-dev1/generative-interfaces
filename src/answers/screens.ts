@@ -19,7 +19,7 @@ export const screens: Screen[] = [
   {
     id: 'support-9',
     blocks: [
-      selecting('months', 'customer-churn', 'two-thirds', 'Customers lost by month'),
+      selecting('months', 'customers-lost', 'two-thirds', 'Customers lost by month'),
       block('list', 'who-left', 'third', 'Who left'),
       block('months', 'uptime', 'medium', 'Uptime by month'),
       block('months', 'tickets-by-month', 'medium', 'Support tickets by month'),

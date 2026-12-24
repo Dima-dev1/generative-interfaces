@@ -46,7 +46,7 @@ function retention() {
   const { latest, recent } = periods(d);
   const kept = measure.netRetention(d, latest)!;
   const rows = rowsIn(d.mrr, recent);
-  return `Net revenue retention is ${percent(kept)}: over 12 months expansion added ${money(total(rows, (r) => r.expansion))} of monthly revenue, while churn took ${money(total(rows, (r) => r.churned))} and contraction ${money(total(rows, (r) => r.contraction))}.`;
+  return `Net revenue retention is ${percent(kept)}: over 12 months expansion added ${money(total(rows, (r) => r.expansion))} of monthly revenue, while lost customers took ${money(total(rows, (r) => r.churned))} and contraction ${money(total(rows, (r) => r.contraction))}.`;
 }
 
 function cash() {

@@ -163,7 +163,7 @@ const list: Record<QuestionDepartment, Entry[]> = {
     ['Was the service up?', 'financial-years', need('product', 'uptime', 'incidents')],
     ['Which customers are at risk?', 'latest-month', need('customers', 'name', 'health')],
     [
-      'Why did churn rise in spring 2025?',
+      'Why did more customers leave in spring 2025?',
       'financial-years',
       need('customerCounts', 'opening', 'lost'),
       need('lostCustomers', 'name', 'mrr'),

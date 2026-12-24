@@ -20,13 +20,13 @@ August and December are quiet.
 
 ## Events
 
-| Event               | When           | Visible as                                                                  |
-| ------------------- | -------------- | --------------------------------------------------------------------------- |
-| Nordics opens       | April 2024     | No Nordics revenue, customers or deals before; growth after                 |
-| Price change        | September 2024 | Higher value of new deals; more Team contraction and churn for three months |
-| Serious outage      | March 2025     | Uptime below 99.6%, more tickets, lower satisfaction; churn up April - June |
-| Hiring slowdown     | From July 2025 | Monthly net hires less than half of the twelve months before                |
-| Large customer lost | February 2026  | One Enterprise DACH customer; churn spike and a dip in retention            |
+| Event               | When           | Visible as                                                                             |
+| ------------------- | -------------- | -------------------------------------------------------------------------------------- |
+| Nordics opens       | April 2024     | No Nordics revenue, customers or deals before; growth after                            |
+| Price change        | September 2024 | Higher value of new deals; more Team downgrades and lost customers for three months    |
+| Serious outage      | March 2025     | Uptime below 99.6%, more tickets, lower satisfaction; more customers lost April - June |
+| Hiring slowdown     | From July 2025 | Monthly net hires less than half of the twelve months before                           |
+| Large customer lost | February 2026  | One Enterprise DACH customer; a jump in revenue lost and a dip in retention            |
 
 ## Next task
 

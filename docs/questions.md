@@ -45,7 +45,7 @@ Generated from `src/questions/index.ts`; a test keeps them equal.
 - `support-6` Which topics cause the most tickets? Needs: support (topic, opened). Compare: last-12-months.
 - `support-7` Was the service up? Needs: product (uptime, incidents). Compare: financial-years.
 - `support-8` Which customers are at risk? Needs: customers (name, health). Compare: latest-month.
-- `support-9` Why did churn rise in spring 2025? Needs: customerCounts (opening, lost); lostCustomers (name, mrr); product (uptime, incidents); support (opened, satisfaction). Compare: financial-years.
+- `support-9` Why did more customers leave in spring 2025? Needs: customerCounts (opening, lost); lostCustomers (name, mrr); product (uptime, incidents); support (opened, satisfaction). Compare: financial-years.
 
 ## Marketing
 
