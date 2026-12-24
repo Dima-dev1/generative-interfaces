@@ -37,6 +37,17 @@ describe('data', () => {
     );
   });
 
+  it('is the size the company says it is', () => {
+    expect(company.farms).toHaveLength(14);
+    expect(company.cafes).toHaveLength(24);
+    expect(new Set(company.cafes.map((c) => c.city)).size).toBe(9);
+    expect(company.warehouses).toHaveLength(2);
+    const year = months.slice(-12);
+    expect(sum(year.map((m) => m.cafeSales)) / 1e6).toBeCloseTo(14.5, 0);
+    expect(sum(year.map((m) => m.wholesaleSales)) / 1e6).toBeCloseTo(7, 0);
+    expect(sum(year.map((m) => m.bagSales)) / 1e6).toBeCloseTo(2.5, 0);
+  });
+
   it('splits the cup into parts that make its price', () => {
     expect(sum(company.cup.map((part) => part.pence))).toBe(company.cupPrice * 100);
   });

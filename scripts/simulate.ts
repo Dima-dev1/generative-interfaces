@@ -10,11 +10,24 @@ export function simulate() {
   const start = Date.UTC(2025, 11, 1);
   const length = (Date.parse(company.today) - start) / DAY + 1;
 
-  const daily: DailySales = { from: '2025-12-01', cupsByCafe: {} };
+  const summer = Array.from({ length }, (_, i) =>
+    [5, 6, 7].includes(new Date(start + i * DAY).getUTCMonth()),
+  );
+  const daily: DailySales = {
+    from: '2025-12-01',
+    cupsByCafe: {},
+    coldShare: summer.map((hot) =>
+      Number(((hot ? 0.34 : 0.08) * random.between(0.85, 1.15)).toFixed(3)),
+    ),
+  };
   for (const cafe of company.cafes) {
     daily.cupsByCafe[cafe.id] = Array.from({ length }, (_, i) => {
       const weekend = [0, 6].includes(new Date(start + i * DAY).getUTCDay());
-      return Math.round(cafe.cupsPerDay * (weekend ? 1.2 : 0.92) * random.between(0.88, 1.12));
+      // One café has been getting quieter all year.
+      const trend = cafe.id === 'quayside' ? 1.45 - (0.45 * i) / length : 1;
+      return Math.round(
+        cafe.cupsPerDay * trend * (weekend ? 1.2 : 0.92) * random.between(0.88, 1.12),
+      );
     });
   }
 
@@ -35,10 +48,10 @@ export function simulate() {
             .reduce((a, b) => a + b, 0)
         : Math.round(cupsADay * days * growth * winter * random.between(0.96, 1.04));
     const cafeSales = cups * company.cupPrice;
-    const bagSales = Math.round(cafeSales * (i < 40 ? 0.05 : 0.11) * random.between(0.9, 1.1));
-    const wholesaleSales = Math.round(cafeSales * 0.18 * random.between(0.9, 1.1));
+    const bagSales = Math.round(cafeSales * (i < 40 ? 0.14 : 0.17) * random.between(0.9, 1.1));
+    const wholesaleSales = Math.round(cafeSales * 0.48 * random.between(0.9, 1.1));
     const sales = cafeSales + bagSales + wholesaleSales;
-    const roastedKg = Math.round(((cups * 0.018) / 0.84) * 1.25);
+    const roastedKg = Math.round(((cups * 0.018) / 0.84) * 1.6);
     const lostKg = Math.round(roastedKg * random.between(0.008, 0.014));
     const closing = i === 47 ? greenNow : Math.round(greenNow * random.between(0.85, 1.35));
     const boughtKg = roastedKg + lostKg + closing - stock;

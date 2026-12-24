@@ -63,6 +63,7 @@ export interface Shipment {
   departs: number;
   arrives: number;
   kg: number;
+  lateDays?: number;
 }
 
 export interface Stock {
@@ -90,6 +91,8 @@ export interface DailySales {
   /** First day, YYYY-MM-DD; one entry per day after it. */
   from: string;
   cupsByCafe: Record<string, number[]>;
+  /** Share of the day's drinks sold cold. */
+  coldShare: number[];
 }
 
 export interface CupPart {
@@ -110,7 +113,12 @@ export interface Company {
   cupPrice: number;
   cup: CupPart[];
   roastery: Place;
-  warehouse: Place;
+  /** The first one sends beans to the cafés. */
+  warehouses: Place[];
+  founded: number;
+  /** People working at Emberly. */
+  staff: number;
+  shopsAndOffices: number;
   ports: Port[];
   farms: Farm[];
   products: Product[];

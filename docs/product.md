@@ -7,14 +7,15 @@ someone curious, someone worried, a manager, a new employee, an owner.
 ## The company
 
 - Today is 30 November 2026. Financial years run December to November.
-- Coffee comes from four farms: Boa Vista (Brazil, port of Santos), La Palma (Colombia,
-  Cartagena), Alto Mayo (Peru, Callao) and Gedeo Hills (Ethiopia, Djibouti).
-- Ships bring the beans to Bristol, where they are roasted. Roasted coffee goes to a warehouse in
-  Leeds, and from there to eight cafés, shops and bag orders.
+- Founded in 2014 in Bristol. About 310 people; sales about £24m a year (cafés £14.5m, shops £7m,
+  online £2.5m).
+- Coffee comes from 14 partner farms in Brazil, Colombia, Ethiopia, Guatemala and Vietnam.
+- Ships bring the beans to one roastery in Bristol. Two warehouses, Bristol and Leeds, send roasted
+  coffee to 24 cafés in 9 cities, about 180 shops and offices, and an online store.
 - Four coffees: Hearth (the main blend), Kindling, Lantern and Wick.
-- Money comes from cups in the cafés, bags of beans and sales to other shops.
 - The data is four years of monthly sales, costs and bean purchases, a year of daily café sales,
-  stock by place, ships and deliveries, people and their roles, and five events.
+  stock by place, ships and deliveries, people and their roles, and five events: a frost in Brazil, a new warehouse in Leeds, a hot
+  summer, two late ships and one café that struggles.
 
 ## Screens
 

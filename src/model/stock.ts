@@ -7,7 +7,7 @@ const ROAST_LOSS = 0.16;
 const HORIZON = 150;
 /** With fewer blends sold, this share of the usual main blend is still used. */
 const FEWER = 0.6;
-const ROASTED_PER_DAY = 90;
+const ROASTED_PER_DAY = 330;
 
 export interface Outcome {
   /** Day each stock can first not give what is asked of it; null if it never does. */
@@ -81,7 +81,9 @@ export function simulateStock(
     warehouseOutDay,
     cafes: company.cafes.map((c, i) => ({ id: c.id, day: cafeOut[i] })),
     firstCafeDay: days.length ? Math.min(...days) : null,
-    shipsWaiting: company.shipments.filter((s) => waits(s.departs)).length,
+    shipsWaiting: company.shipments.filter(
+      (s) => company.farms.find((f) => f.id === s.farmId)!.portId === 'santos' && waits(s.departs),
+    ).length,
     weeksInBristol: company.stock.greenKg[brazil.id] / (dailyGreen * 7),
     extraPerWeek: dailyGreen * 7 * (colombia.pricePerKg - brazil.pricePerKg),
   };
