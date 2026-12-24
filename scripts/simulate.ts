@@ -1,163 +1,38 @@
 // Simulates Norvane month by month. Aggregates come from the same customers and deals,
 // so the agreements between them hold by construction. No clock, no unseeded randomness.
+import { PLANS, REGIONS } from '../src/data/types.ts';
+import type { CustomerRow, Dataset, MrrRow, Plan, Region } from '../src/data/types.ts';
 import {
-  CHANNELS,
-  DEAL_SOURCES,
-  DEPARTMENTS,
-  PLANS,
-  PRIORITIES,
-  REGIONS,
-  TOPICS,
-} from '../src/data/types.ts';
-import type {
-  Customer,
-  CustomerRow,
-  Dataset,
-  Deal,
-  Department,
-  Month,
-  MrrRow,
-  Plan,
-  Region,
-} from '../src/data/types.ts';
+  dayIn,
+  LOST_CUSTOMER,
+  MONTHS,
+  monthAt,
+  MRR_PATH,
+  NORDICS,
+  OUTAGE,
+  PRICE_CHANGE,
+  season,
+  SLOWDOWN,
+  targetMrr,
+} from './calendar.ts';
+import { addCampaigns } from './campaigns.ts';
+import type { Account } from './company.ts';
+import {
+  BASE_MRR,
+  CHURN,
+  NAME_END,
+  NAME_START,
+  PLACE,
+  PLAN_WEIGHTS,
+  regionWeights,
+} from './company.ts';
+import { addPipeline, createDeals } from './deals.ts';
+import { createFinance } from './finance.ts';
 import { createRandom } from './random.ts';
+import { addCustomerRecords } from './records.ts';
+import { createSupport } from './support.ts';
 
 const SEED = 20221201;
-const MONTHS = 48;
-const NORDICS = 16; // Apr 2024
-const PRICE_CHANGE = 21; // Sep 2024
-const OUTAGE = 27; // Mar 2025
-const SLOWDOWN = 31; // Jul 2025
-const LOST_CUSTOMER = 38; // Feb 2026
-
-/** Month 0 is Dec 2022; negative indexes are earlier. */
-const monthAt = (index: number) =>
-  new Date(Date.UTC(2022, 11 + index, 1)).toISOString().slice(0, 7) as Month;
-const dayIn = (index: number, day: number) => `${monthAt(index)}-${String(day).padStart(2, '0')}`;
-const addDays = (date: string, days: number) =>
-  new Date(Date.parse(date) + days * 86_400_000).toISOString().slice(0, 10);
-
-/** MRR at the start of the data and at each financial year end. */
-const MRR_PATH = [1_550_000, 2_250_000, 3_020_000, 3_820_000, 4_650_000];
-/** Quarter ends are strong; August and December are quiet. */
-const season = (index: number) => {
-  const calendar = Number(monthAt(index).slice(5));
-  if (calendar === 8 || calendar === 12) return 0.6;
-  return [3, 6, 9, 11].includes(calendar) ? 1.35 : 1;
-};
-const targetMrr = (index: number) => {
-  const year = Math.floor(index / 12);
-  const weights = Array.from({ length: 12 }, (_, i) => season(year * 12 + i));
-  const done = weights.slice(0, (index % 12) + 1).reduce((a, b) => a + b, 0);
-  const all = weights.reduce((a, b) => a + b, 0);
-  return MRR_PATH[year] + ((MRR_PATH[year + 1] - MRR_PATH[year]) * done) / all;
-};
-
-const BASE_MRR: Record<Plan, number> = { team: 510, business: 2_100, enterprise: 7_900 };
-const PLAN_WEIGHTS = [52, 37, 11];
-const CHURN: Record<Plan, number> = { team: 0.0095, business: 0.0068, enterprise: 0.0035 };
-const CYCLE_DAYS: Record<Plan, number> = { team: 38, business: 68, enterprise: 125 };
-const regionWeights = (index: number) => [
-  46,
-  24,
-  index < NORDICS ? 0 : Math.min(8 + (index - NORDICS), 20),
-  26,
-];
-
-const NAME_START = [
-  'Alder',
-  'Bramble',
-  'Cinder',
-  'Drift',
-  'Ember',
-  'Fallow',
-  'Gorse',
-  'Harbour',
-  'Ivory',
-  'Juniper',
-  'Kestrel',
-  'Lantern',
-  'Marlow',
-  'Nettle',
-  'Orchard',
-  'Pennant',
-  'Quill',
-  'Rowan',
-  'Sable',
-  'Thistle',
-  'Umber',
-  'Vellum',
-  'Willow',
-  'Yarrow',
-  'Zephyr',
-  'Copper',
-  'Heron',
-  'Larch',
-  'Mosaic',
-  'Tidal',
-];
-const NAME_END = [
-  'Analytics',
-  'Bank',
-  'Cloud',
-  'Commerce',
-  'Data',
-  'Digital',
-  'Energy',
-  'Freight',
-  'Games',
-  'Group',
-  'Health',
-  'Labs',
-  'Logistics',
-  'Media',
-  'Mobility',
-  'Networks',
-  'Pay',
-  'Retail',
-  'Robotics',
-  'Software',
-  'Studios',
-  'Systems',
-  'Travel',
-  'Works',
-];
-const PLACE: string[] = ['', ' North', ' Europe', ' Global', ' Partners', ' One'];
-const OWNERS = [
-  'Ada Fenwick',
-  'Ben Okafor',
-  'Carla Niemann',
-  'Dev Raman',
-  'Elin Sandberg',
-  'Finn Gallagher',
-  'Greta Vogel',
-  'Hugo Marsh',
-  'Isla Drummond',
-  'Jonas Lind',
-  'Kira Baptiste',
-  'Leo Hartmann',
-];
-const CAMPAIGNS = [
-  ['Always-on search', 'search'],
-  ['Competitor search', 'search'],
-  ['Ops Summit', 'events'],
-  ['Regional meetups', 'events'],
-  ['Reliability handbook', 'content'],
-  ['Partner referrals', 'partners'],
-  ['Developer social', 'social'],
-] as const satisfies readonly (readonly [string, (typeof CHANNELS)[number]])[];
-
-interface Account {
-  id: string;
-  name: string;
-  plan: Plan;
-  region: Region;
-  mrr: number;
-  since: number;
-  /** The one large customer that leaves in Feb 2026. */
-  large?: boolean;
-}
-
 export function simulate(): Dataset {
   const random = createRandom(SEED);
   const noise = (spread: number) => random.between(1 - spread, 1 + spread);
@@ -215,28 +90,15 @@ export function simulate(): Dataset {
     events: [],
   };
 
-  let dealCount = 0;
-  const deal = (fields: Omit<Deal, 'id' | 'owner' | 'source'>) =>
-    data.deals.push({
-      id: `D${String(++dealCount).padStart(5, '0')}`,
-      ...fields,
-      owner: random.pick(OWNERS),
-      source: random.weighted(DEAL_SOURCES, [42, 30, 18, 10]),
-    });
-  const createdBefore = (closed: string, plan: Plan, region: Region) => {
-    const created = addDays(closed, -Math.round(CYCLE_DAYS[plan] * random.between(0.5, 1.5)));
-    const opened = dayIn(NORDICS, 1);
-    return region === 'nordics' && created < opened ? opened : created;
-  };
+  const { deal, createdBefore } = createDeals(random, data);
 
-  let cash = 30_000_000;
-  let receivables = 1_900_000;
-  const backlog = new Map<string, number>();
+  const finance = createFinance(random, data);
+  const tickets = createSupport(random, data);
   const churnDue: Record<Plan, number> = { team: 0, business: 0, enterprise: 0 };
 
   for (let t = 0; t < MONTHS; t++) {
+    const outage = t === OUTAGE;
     const month = monthAt(t);
-    const year = Math.floor(t / 12);
     const mrrRows = new Map<string, MrrRow>();
     const countRows = new Map<string, CustomerRow>();
     for (const plan of PLANS) {
@@ -371,131 +233,13 @@ export function simulate(): Dataset {
       data.customerCounts.push(row);
     }
     const closingMrr = accounts.reduce((sum, a) => sum + a.mrr, 0);
-    const revenue = closingMrr + services;
     const customers = accounts.length;
 
-    // Headcount: steady hiring, then a slowdown.
-    const heads = 150 + 4.8 * Math.min(t, SLOWDOWN - 1) + 1.7 * Math.max(0, t - SLOWDOWN + 1);
-    const shares: Record<Department, number> = {
-      support: 0.18,
-      sales: 0.23,
-      marketing: 0.09,
-      research: 0.38,
-      administration: 0.12,
-    };
-    const perHead: Record<Department, number> = {
-      support: 4_700,
-      sales: 6_900,
-      marketing: 6_000,
-      research: 7_300,
-      administration: 5_800,
-    };
-    const payroll = {} as Record<Department, number>;
-    for (const department of DEPARTMENTS) {
-      const headcount = Math.round(heads * shares[department]);
-      const costPerHead = Math.round(perHead[department] * 1.035 ** year);
-      payroll[department] = headcount * costPerHead;
-      data.headcount.push({ month, department, headcount, costPerHead });
-    }
+    const spend = finance(t, closingMrr + services);
 
-    // Costs follow a planned operating margin that moves towards break-even.
-    const margin = -0.29 + (0.285 * t) / (MONTHS - 1) + random.between(-0.01, 0.01);
-    const hosting = Math.round(revenue * 0.165 * noise(0.04));
-    const support = payroll.support + Math.round(revenue * 0.022 * noise(0.08));
-    const fixed =
-      hosting +
-      support +
-      payroll.sales +
-      payroll.marketing +
-      payroll.research +
-      payroll.administration;
-    const other = Math.max(revenue * (1 - margin) - fixed, revenue * 0.1);
-    const spend = Math.round(other * 0.36);
-    const costs = {
-      month,
-      hosting,
-      support,
-      sales: payroll.sales + Math.round(other * 0.21),
-      marketing: payroll.marketing + spend,
-      research: payroll.research + Math.round(other * 0.19),
-      administration: payroll.administration + Math.round(other * 0.24),
-    };
-    data.costs.push(costs);
+    tickets(t, customers);
 
-    const billed = Math.round(revenue * noise(0.02));
-    const collected = Math.round(receivables * 0.8 + billed * 0.15);
-    const moneyOut =
-      costs.hosting +
-      costs.support +
-      costs.sales +
-      costs.marketing +
-      costs.research +
-      costs.administration;
-    data.cash.push({
-      month,
-      opening: cash,
-      moneyIn: collected,
-      moneyOut,
-      closing: cash + collected - moneyOut,
-      receivablesOpening: receivables,
-      billed,
-      collected,
-      receivablesClosing: receivables + billed - collected,
-    });
-    cash += collected - moneyOut;
-    receivables += billed - collected;
-
-    // Support tickets
-    const outage = t === OUTAGE;
-    for (const [topicIndex, topic] of TOPICS.entries()) {
-      for (const [level, priority] of PRIORITIES.entries()) {
-        const key = `${topic}/${priority}`;
-        const rate =
-          0.9 * [0.3, 0.2, 0.22, 0.13, 0.15][topicIndex] * [0.08, 0.22, 0.45, 0.25][level];
-        const opened = Math.round(customers * rate * noise(0.12) * (outage ? 1.7 : 1));
-        const before = backlog.get(key) ?? Math.round(opened * 0.15);
-        const after = Math.round(opened * (outage ? 0.3 : 0.15) * noise(0.3));
-        const resolved = Math.max(0, before + opened - after);
-        backlog.set(key, before + opened - resolved);
-        const firstReply = [0.7, 2.2, 6.5, 15][level] * noise(0.2) * (outage ? 1.8 : 1);
-        data.support.push({
-          month,
-          topic,
-          priority,
-          opened,
-          resolved,
-          backlog: before + opened - resolved,
-          firstReplyHours: Number(firstReply.toFixed(2)),
-          resolutionHours: Number((firstReply * random.between(5, 7)).toFixed(1)),
-          satisfaction: Number(
-            (4.35 + random.between(-0.12, 0.12) - (outage ? 0.6 : 0)).toFixed(2),
-          ),
-        });
-      }
-    }
-
-    // Campaigns: spend adds up to the non-payroll marketing cost.
-    const weights = CAMPAIGNS.map((_, i) => [26, 12, 20, 10, 14, 10, 8][i] * noise(0.25));
-    const weightSum = weights.reduce((a, b) => a + b, 0);
-    const spends = weights.map((w) => Math.floor((spend * w) / weightSum));
-    spends[0] += spend - spends.reduce((a, b) => a + b, 0);
-    const wins = CAMPAIGNS.map(() => 0);
-    for (let i = 0; i < Math.round(newCustomers * 0.6); i++) {
-      wins[random.weighted([...CAMPAIGNS.keys()], weights)] += 1;
-    }
-    for (const [i, [campaign, channel]] of CAMPAIGNS.entries()) {
-      const leads = Math.round((spends[i] / 260) * noise(0.2));
-      const qualifiedLeads = Math.max(wins[i], Math.round(leads * random.between(0.22, 0.38)));
-      data.campaigns.push({
-        month,
-        campaign,
-        channel,
-        spend: spends[i],
-        leads: Math.max(leads, qualifiedLeads),
-        qualifiedLeads,
-        wonCustomers: wins[i],
-      });
-    }
+    addCampaigns(random, data, month, spend, newCustomers);
 
     data.product.push({
       month,
@@ -506,71 +250,9 @@ export function simulate(): Dataset {
     });
   }
 
-  // Open pipeline at the end of the data.
-  const stages = ['qualified', 'proposal', 'negotiation'] as const;
-  for (let i = 0; i < 180; i++) {
-    const plan = newPlan();
-    const region = random.weighted(REGIONS, regionWeights(MONTHS - 1));
-    const created = addDays('2026-11-30', -random.int(0, CYCLE_DAYS[plan]));
-    const company = `${random.pick(NAME_START)} ${random.pick(NAME_END)}`;
-    const stage = random.weighted(stages, [50, 30, 20]);
-    deal({
-      company,
-      stage,
-      mrr: Math.round(newSize(plan) * 1.24),
-      region,
-      plan,
-      created,
-      closed: null,
-    });
-  }
+  addPipeline(random, deal, newSize);
 
-  data.customers = accounts.map((a): Customer => {
-    const usageTrend = Number(random.between(-0.35, 0.45).toFixed(2));
-    const openTickets = random.weighted([0, 1, 2, 3, 4, 6], [50, 22, 13, 8, 5, 2]);
-    const satisfaction = Number(random.between(3.2, 5).toFixed(1));
-    // Renewal is the first contract anniversary after the data ends.
-    const anniversary = Number(monthAt(a.since).slice(5));
-    const renewalYear = anniversary === 12 ? 2026 : 2027;
-    return {
-      id: a.id,
-      name: a.name,
-      plan: a.plan,
-      region: a.region,
-      mrr: a.mrr,
-      since: monthAt(a.since),
-      renewalDate: `${renewalYear}-${monthAt(a.since).slice(5)}-${String(random.int(1, 28)).padStart(2, '0')}`,
-      health: {
-        usageTrend,
-        openTickets,
-        satisfaction,
-        status: 'good',
-      },
-    };
-  });
-
-  // Open tickets are a share of the backlog, so they never exceed what Support reports.
-  const lastMonth = monthAt(MONTHS - 1);
-  const openBacklog = data.support.reduce((n, r) => n + (r.month === lastMonth ? r.backlog : 0), 0);
-  const drawn = data.customers.reduce((n, c) => n + c.health.openTickets, 0);
-  const share = Math.min(1, openBacklog / drawn);
-  let seen = 0;
-  for (const { health } of data.customers) {
-    const before = Math.floor(seen * share);
-    seen += health.openTickets;
-    health.openTickets = Math.floor(seen * share) - before;
-    const signals =
-      Number(health.usageTrend < -0.15) +
-      Number(health.openTickets >= 2) +
-      Number(health.satisfaction < 3.8);
-    health.status = signals >= 2 ? 'at-risk' : signals === 1 ? 'watch' : 'good';
-  }
-
-  // A deal that was not won is a prospect, so it must not carry a customer's name.
-  const taken = new Set(data.customers.map((c) => c.name));
-  for (const d of data.deals) {
-    while (d.stage !== 'won' && taken.has(d.company)) d.company += ' Group';
-  }
+  addCustomerRecords(random, data, accounts);
 
   data.events = [
     { id: 'nordics', month: monthAt(NORDICS), title: 'Nordics opens' },
