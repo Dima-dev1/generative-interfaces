@@ -2,22 +2,20 @@
 
 ## Purpose
 
-Norvane is a dashboard for an invented infrastructure monitoring company. A screen is data (a
-layout) drawn by one renderer, so that it can change with what the reader wants to see. The company,
-its story and the next task are in `docs/product.md`.
+Emberly is a made-up coffee company that you explore by asking. A screen is data (a scene) drawn
+by one stage. The company and the screens are described in `docs/product.md`.
 
 ## Layout
 
-| Path             | Content                                                       |
-| ---------------- | ------------------------------------------------------------- |
-| `src/app/`       | Next.js App Router pages and global styles                    |
-| `src/dashboard/` | Layout types, block and source registry, renderer, blocks     |
-| `src/data/`      | Data types, the committed data set (`generated/`), data tests |
-| `src/metrics/`   | Measures computed from the data set                           |
-| `src/questions/` | The question list; `docs/questions.md` must match it          |
-| `scripts/`       | Seeded data generator                                         |
-| `docs/`          | Product notes and questions                                   |
-| `next.config.ts` | Security headers                                              |
+| Path             | Content                                                   |
+| ---------------- | --------------------------------------------------------- |
+| `src/app/`       | Next.js App Router pages and global styles                |
+| `src/contracts/` | Shared types: scene, data, AI reply                       |
+| `src/data/`      | The committed data set (`generated/`) and data tests      |
+| `src/model/`     | Pure calculations (stock days, money); browser may run it |
+| `scripts/`       | Company facts and the seeded data generator               |
+| `docs/`          | Product notes                                             |
+| `next.config.ts` | Security headers                                          |
 
 ## Commands
 
@@ -35,9 +33,9 @@ Node 24 or newer.
 
 - `src/data` is server only. A file marked `'use client'` must not import it, directly or indirectly;
   a test checks this.
-- A new block type or data source goes into `src/dashboard/registry.tsx`. Look up registry keys with
-  `Object.hasOwn`.
-- Money is whole GBP, ratios are fractions, financial years run December to November.
+- Look up registry keys with `Object.hasOwn`.
+- Money is GBP: millions with one decimal, thousands under a million (`src/model/money.ts`).
+  Financial years run December to November.
 
 ## Rules
 

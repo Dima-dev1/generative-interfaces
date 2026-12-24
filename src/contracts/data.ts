@@ -1,6 +1,11 @@
 /** Days are counted from "today": 0 is today, negative is past. Money is GBP. */
 export type LatLon = [number, number];
 
+export interface Place {
+  name: string;
+  at: LatLon;
+}
+
 export interface Port {
   id: string;
   name: string;
@@ -65,6 +70,8 @@ export interface Stock {
   greenKg: Record<string, number>;
   /** Roasted main blend at the Leeds warehouse. */
   warehouseKg: number;
+  /** Main blend leaving the warehouse for shops and bag orders, per day. */
+  otherKgPerDay: number;
 }
 
 export interface Month {
@@ -102,6 +109,8 @@ export interface Company {
   today: string;
   cupPrice: number;
   cup: CupPart[];
+  roastery: Place;
+  warehouse: Place;
   ports: Port[];
   farms: Farm[];
   products: Product[];
