@@ -162,6 +162,14 @@ const list: Record<QuestionDepartment, Entry[]> = {
     ['Which topics cause the most tickets?', 'last-12-months', need('support', 'topic', 'opened')],
     ['Was the service up?', 'financial-years', need('product', 'uptime', 'incidents')],
     ['Which customers are at risk?', 'latest-month', need('customers', 'name', 'health')],
+    [
+      'Why did churn rise in spring 2025?',
+      'financial-years',
+      need('customerCounts', 'opening', 'lost'),
+      need('lostCustomers', 'name', 'mrr'),
+      need('product', 'uptime', 'incidents'),
+      need('support', 'opened', 'satisfaction'),
+    ],
   ],
   Marketing: [
     ['How much did we spend on campaigns?', 'previous-month', need('campaigns', 'spend')],
