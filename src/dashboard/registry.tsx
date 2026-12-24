@@ -1,6 +1,7 @@
 // What a layout may name: block types and data sources. Server only, sources read the data set.
 import type { ReactNode } from 'react';
 import { dataset } from '../data/index.ts';
+import { answerSources } from '../metrics/answers.ts';
 import { attention } from '../metrics/attention.ts';
 import { headlines } from '../metrics/changes.ts';
 import { arr, financialYear, months, revenue, runway } from '../metrics/index.ts';
@@ -32,7 +33,14 @@ const breakdown = (key: 'plan' | 'region'): BreakdownData => ({
   segments: revenueBy(dataset, key, year()),
 });
 
-export const sources: Record<string, () => unknown> = {
+/** `pick` is the value picked on the screen; a source that does not narrow ignores it. */
+export const sources: Record<string, (pick?: string) => unknown> = {
+  ...Object.fromEntries(
+    Object.entries(answerSources).map(([name, source]) => [
+      name,
+      (pick?: string) => source(dataset, pick),
+    ]),
+  ),
   headlines: (): FiguresData => ({ figures: headlines(dataset, latest()) }),
   'arr-history': (): TrendData => ({
     points: months(dataset).map((month) => ({ month, value: arr(dataset, month) })),
