@@ -1,25 +1,39 @@
+import '@fontsource-variable/fraunces/full.css';
+import '@fontsource-variable/fraunces/full-italic.css';
+import '@fontsource-variable/instrument-sans';
 import type { Metadata } from 'next';
-import { IBM_Plex_Sans } from 'next/font/google';
+import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { BEAN, FLAME } from '../design/logo.ts';
+import { Stage } from '../stage/Stage.tsx';
+import { ThemeSwitch } from '../stage/ThemeSwitch.tsx';
 import './globals.css';
 
-// Downloaded when the app is built and served from this site.
-const font = IBM_Plex_Sans({
-  subsets: ['latin', 'latin-ext'],
-  weight: ['400', '500', '600'],
-  variable: '--font',
-});
+export const metadata: Metadata = { title: 'Emberly' };
 
-export const metadata: Metadata = { title: 'Norvane' };
+const mark = (
+  <svg width="32" height="32" viewBox="0 0 48 48" aria-hidden="true">
+    <path fill="var(--ember)" d={FLAME} />
+    <path fill="none" stroke="var(--bg)" strokeWidth="3" strokeLinecap="round" d={BEAN} />
+  </svg>
+);
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={font.variable}>
+    <html lang="en" suppressHydrationWarning>
       <body>
-        <div className="wide">{children}</div>
+        <Stage>
+          <div className="wide">
+            <Link className="logo" href="/">
+              {mark} Emberly
+            </Link>
+            <ThemeSwitch />
+            {children}
+          </div>
+        </Stage>
         <div className="narrow">
-          <h1>Norvane</h1>
-          <p>Please use a wider screen. The dashboard needs a window at least 1024 pixels wide.</p>
+          {mark}
+          <p>Emberly needs a wider screen. Please open it on a laptop or desktop.</p>
         </div>
       </body>
     </html>

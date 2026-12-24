@@ -1,41 +1,23 @@
-import { Dashboard } from '@/dashboard/Dashboard';
-import { headline } from '@/dashboard/registry';
-import type { Layout } from '@/dashboard/types';
-import { monthName } from '@/metrics/format';
-import { Ask } from './Ask';
-import { Shell } from './Shell';
-import styles from './shell.module.css';
-
-const layout: Layout = [
-  { type: 'figures', title: 'Headline figures', source: 'headlines', size: 'full' },
-  {
-    type: 'trend',
-    title: 'Annual recurring revenue, 48 months',
-    source: 'arr-history',
-    size: 'two-thirds',
-  },
-  { type: 'attention', title: 'Needs attention', source: 'attention', size: 'third' },
-  {
-    type: 'years',
-    title: 'Revenue, year against year',
-    source: 'revenue-by-year',
-    size: 'full',
-  },
-  { type: 'breakdown', title: 'Revenue by plan', source: 'revenue-by-plan', size: 'medium' },
-  { type: 'breakdown', title: 'Revenue by region', source: 'revenue-by-region', size: 'medium' },
-];
+import Link from 'next/link';
+import { home } from '../answers/home.ts';
+import { SUGGESTIONS } from '../answers/questions.ts';
+import { AskBox } from '../stage/AskBox.tsx';
+import { Show } from '../stage/Stage.tsx';
 
 export default function Home() {
-  const { month, sentence } = headline();
   return (
-    <Shell current="Management">
-      <header className={styles.header}>
-        <h1>Management</h1>
-        <p className={styles.month}>{monthName(month)}</p>
-        <p className={styles.sentence}>{sentence}</p>
-      </header>
-      <Ask />
-      <Dashboard layout={layout} />
-    </Shell>
+    <main className="words">
+      <Show scene={home} />
+      <h1>{home.question}</h1>
+      <AskBox />
+      <ul className="follow suggest">
+        {SUGGESTIONS.map((s) => (
+          <li key={s.to}>
+            <Link href={`/q/${s.to}`}>{s.text}</Link>
+          </li>
+        ))}
+      </ul>
+      <p className="small bottom">Emberly is made up.</p>
+    </main>
   );
 }

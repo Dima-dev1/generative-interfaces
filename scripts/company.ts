@@ -1,108 +1,278 @@
-// Norvane's fixed facts: prices, churn, sales cycles, names and campaigns.
-import type { CHANNELS, Plan, Region } from '../src/data/types.ts';
-import { NORDICS } from './calendar.ts';
+// The fixed facts about Emberly. Everything here is made up.
+import type { Company } from '../src/contracts/data.ts';
 
-export const BASE_MRR: Record<Plan, number> = { team: 510, business: 2_100, enterprise: 7_900 };
-export const PLAN_WEIGHTS = [52, 37, 11];
-export const CHURN: Record<Plan, number> = { team: 0.0095, business: 0.0068, enterprise: 0.0035 };
-export const CYCLE_DAYS: Record<Plan, number> = { team: 38, business: 68, enterprise: 125 };
-export const regionWeights = (index: number) => [
-  46,
-  24,
-  index < NORDICS ? 0 : Math.min(8 + (index - NORDICS), 20),
-  26,
+const shipment = (id: string, ship: string, farmId: string, departs: number, seaDays: number) => ({
+  id,
+  ship,
+  farmId,
+  departs,
+  arrives: departs + seaDays,
+  kg: 1870,
+});
+
+const cafe = (
+  id: string,
+  name: string,
+  city: string,
+  at: [number, number],
+  manager: string,
+  cupsPerDay: number,
+  stockDays: number,
+  deliveryDay: number,
+) => {
+  // Kilos of main blend a day: 18 g a cup, six cups in ten.
+  const use = cupsPerDay * 0.6 * 0.018;
+  return {
+    cafe: {
+      id,
+      name,
+      city,
+      at,
+      managerId: `manager-${id}`,
+      cupsPerDay,
+      stockKg: Math.round(use * stockDays),
+      targetKg: Math.round(use * 10),
+      deliveryDay,
+    },
+    manager: {
+      id: `manager-${id}`,
+      name: manager,
+      role: `Manager, ${name}`,
+      managerId: 'cafes-lead',
+    },
+  };
+};
+
+const cafes = [
+  cafe('harbour', 'Harbourside', 'Bristol', [51.45, -2.6], 'Maya Collins', 520, 6, 3),
+  cafe('gloucester-road', 'Gloucester Road', 'Bristol', [51.48, -2.59], 'Ben Carter', 430, 7, 1),
+  cafe('clifton', 'Clifton', 'Bristol', [51.46, -2.62], 'Aisha Rahman', 400, 8, 2),
+  cafe('temple', 'Temple Meads', 'Bristol', [51.45, -2.58], 'Luke Fraser', 470, 6, 4),
+  cafe('wapping', 'Wapping Wharf', 'Bristol', [51.45, -2.6], 'Nia Evans', 390, 9, 5),
+  cafe('abbey', 'Abbey Yard', 'Bath', [51.38, -2.36], 'Owen Price', 420, 7, 4),
+  cafe('walcot', 'Walcot Street', 'Bath', [51.39, -2.36], 'Grace Lin', 330, 8, 6),
+  cafe('arcade', 'Arcade', 'Cardiff', [51.48, -3.18], 'Carys Morgan', 410, 8, 5),
+  cafe('pontcanna', 'Pontcanna', 'Cardiff', [51.49, -3.2], 'Rhys Bowen', 340, 7, 2),
+  cafe('bay', 'Cardiff Bay', 'Cardiff', [51.46, -3.16], 'Ffion Hughes', 360, 9, 3),
+  cafe('quayside', 'Quayside', 'Exeter', [50.72, -3.53], 'Leo Marsh', 290, 9, 6),
+  cafe('cathedral', 'Cathedral Green', 'Exeter', [50.72, -3.53], 'Ella Stone', 350, 7, 1),
+  cafe('market', 'Covered Market', 'Oxford', [51.75, -1.26], 'Hana Sato', 480, 6, 2),
+  cafe('jericho', 'Jericho', 'Oxford', [51.76, -1.27], 'Theo Grant', 390, 8, 5),
+  cafe('canal', 'Canal Side', 'Birmingham', [52.48, -1.9], 'Arjun Mehta', 460, 5, 4),
+  cafe('jewellery', 'Jewellery Quarter', 'Birmingham', [52.49, -1.91], 'Amara Obi', 400, 7, 6),
+  cafe('moseley', 'Moseley', 'Birmingham', [52.45, -1.89], 'Kieran Doyle', 360, 8, 3),
+  cafe('northern', 'Northern Quarter', 'Manchester', [53.48, -2.23], 'Zoe Adeyemi', 500, 7, 1),
+  cafe('ancoats', 'Ancoats', 'Manchester', [53.48, -2.22], 'Sofia Rossi', 430, 6, 5),
+  cafe('didsbury', 'Didsbury', 'Manchester', [53.42, -2.23], 'Marcus Bell', 370, 8, 2),
+  cafe('corn-exchange', 'Corn Exchange', 'Leeds', [53.8, -1.54], 'Freya Holt', 450, 7, 6),
+  cafe('headingley', 'Headingley', 'Leeds', [53.82, -1.58], 'Daniel Kaya', 360, 8, 4),
+  cafe('borough', 'Borough', 'London', [51.5, -0.09], 'Priti Shah', 520, 5, 3),
+  cafe('hackney', 'Hackney', 'London', [51.55, -0.06], 'Jonah Reed', 490, 6, 1),
 ];
 
-export const NAME_START = [
-  'Alder',
-  'Bramble',
-  'Cinder',
-  'Drift',
-  'Ember',
-  'Fallow',
-  'Gorse',
-  'Harbour',
-  'Ivory',
-  'Juniper',
-  'Kestrel',
-  'Lantern',
-  'Marlow',
-  'Nettle',
-  'Orchard',
-  'Pennant',
-  'Quill',
-  'Rowan',
-  'Sable',
-  'Thistle',
-  'Umber',
-  'Vellum',
-  'Willow',
-  'Yarrow',
-  'Zephyr',
-  'Copper',
-  'Heron',
-  'Larch',
-  'Mosaic',
-  'Tidal',
-];
-export const NAME_END = [
-  'Analytics',
-  'Bank',
-  'Cloud',
-  'Commerce',
-  'Data',
-  'Digital',
-  'Energy',
-  'Freight',
-  'Games',
-  'Group',
-  'Health',
-  'Labs',
-  'Logistics',
-  'Media',
-  'Mobility',
-  'Networks',
-  'Pay',
-  'Retail',
-  'Robotics',
-  'Software',
-  'Studios',
-  'Systems',
-  'Travel',
-  'Works',
-];
-export const PLACE: string[] = ['', ' North', ' Europe', ' Global', ' Partners', ' One'];
-export const OWNERS = [
-  'Ada Fenwick',
-  'Ben Okafor',
-  'Carla Niemann',
-  'Dev Raman',
-  'Elin Sandberg',
-  'Finn Gallagher',
-  'Greta Vogel',
-  'Hugo Marsh',
-  'Isla Drummond',
-  'Jonas Lind',
-  'Kira Baptiste',
-  'Leo Hartmann',
-];
-export const CAMPAIGNS = [
-  ['Always-on search', 'search'],
-  ['Competitor search', 'search'],
-  ['Ops Summit', 'events'],
-  ['Regional meetups', 'events'],
-  ['Reliability handbook', 'content'],
-  ['Partner referrals', 'partners'],
-  ['Developer social', 'social'],
-] as const satisfies readonly (readonly [string, (typeof CHANNELS)[number]])[];
+const person = (id: string, name: string, role: string, managerId: string | null) => ({
+  id,
+  name,
+  role,
+  managerId,
+});
 
-export interface Account {
-  id: string;
-  name: string;
-  plan: Plan;
-  region: Region;
-  mrr: number;
-  since: number;
-  /** The one large customer that leaves in Feb 2026. */
-  large?: boolean;
-}
+export const company: Company = {
+  name: 'Emberly',
+  today: '2026-11-30',
+  cupPrice: 4,
+  founded: 2014,
+  staff: 310,
+  shopsAndOffices: 180,
+  cup: [
+    { id: 'tax', name: 'Tax', pence: 67 },
+    { id: 'staff', name: 'Staff', pence: 115 },
+    { id: 'rent', name: 'Rent', pence: 55 },
+    { id: 'milk', name: 'Milk', pence: 30 },
+    { id: 'beans', name: 'Beans', pence: 18 },
+    { id: 'packaging', name: 'Cup and lid', pence: 15 },
+    { id: 'other', name: 'Other', pence: 55 },
+    { id: 'profit', name: 'Profit', pence: 45 },
+  ],
+  roastery: { name: 'Bristol roastery', at: [51.45, -2.59] },
+  // The first one sends beans on to the cafés.
+  warehouses: [
+    { name: 'Leeds warehouse', at: [53.8, -1.55] },
+    { name: 'Bristol warehouse', at: [51.5, -2.64] },
+  ],
+  ports: [
+    { id: 'santos', name: 'Santos', country: 'Brazil', at: [-23.96, -46.33], seaDays: 19 },
+    { id: 'cartagena', name: 'Cartagena', country: 'Colombia', at: [10.39, -75.51], seaDays: 16 },
+    { id: 'djibouti', name: 'Djibouti', country: 'Djibouti', at: [11.6, 43.15], seaDays: 18 },
+    {
+      id: 'quetzal',
+      name: 'Puerto Quetzal',
+      country: 'Guatemala',
+      at: [13.93, -90.79],
+      seaDays: 22,
+    },
+    { id: 'saigon', name: 'Ho Chi Minh City', country: 'Vietnam', at: [10.77, 106.7], seaDays: 30 },
+  ],
+  farms: [
+    {
+      id: 'boa-vista',
+      name: 'Boa Vista',
+      country: 'Brazil',
+      at: [-21.55, -45.43],
+      portId: 'santos',
+      pricePerKg: 5.9,
+    },
+    {
+      id: 'serra-azul',
+      name: 'Serra Azul',
+      country: 'Brazil',
+      at: [-20.3, -41.9],
+      portId: 'santos',
+      pricePerKg: 5.7,
+    },
+    {
+      id: 'santa-clara',
+      name: 'Santa Clara',
+      country: 'Brazil',
+      at: [-18.9, -46.9],
+      portId: 'santos',
+      pricePerKg: 6.1,
+    },
+    {
+      id: 'rio-verde',
+      name: 'Rio Verde',
+      country: 'Brazil',
+      at: [-22.2, -46.7],
+      portId: 'santos',
+      pricePerKg: 5.8,
+    },
+    {
+      id: 'la-palma',
+      name: 'La Palma',
+      country: 'Colombia',
+      at: [2.93, -75.28],
+      portId: 'cartagena',
+      pricePerKg: 7.4,
+    },
+    {
+      id: 'el-mirador',
+      name: 'El Mirador',
+      country: 'Colombia',
+      at: [1.85, -76.05],
+      portId: 'cartagena',
+      pricePerKg: 7.6,
+    },
+    {
+      id: 'las-nubes',
+      name: 'Las Nubes',
+      country: 'Colombia',
+      at: [5.07, -75.52],
+      portId: 'cartagena',
+      pricePerKg: 7.2,
+    },
+    {
+      id: 'gedeo',
+      name: 'Gedeo Hills',
+      country: 'Ethiopia',
+      at: [6.16, 38.2],
+      portId: 'djibouti',
+      pricePerKg: 9.2,
+    },
+    {
+      id: 'sidama',
+      name: 'Sidama Ridge',
+      country: 'Ethiopia',
+      at: [6.75, 38.45],
+      portId: 'djibouti',
+      pricePerKg: 8.9,
+    },
+    {
+      id: 'limu',
+      name: 'Limu Forest',
+      country: 'Ethiopia',
+      at: [8.1, 36.95],
+      portId: 'djibouti',
+      pricePerKg: 8.6,
+    },
+    {
+      id: 'antigua',
+      name: 'Los Volcanes',
+      country: 'Guatemala',
+      at: [14.56, -90.73],
+      portId: 'quetzal',
+      pricePerKg: 7.9,
+    },
+    {
+      id: 'huehue',
+      name: 'Alta Sierra',
+      country: 'Guatemala',
+      at: [15.32, -91.47],
+      portId: 'quetzal',
+      pricePerKg: 7.7,
+    },
+    {
+      id: 'dalat',
+      name: 'Da Lat Terraces',
+      country: 'Vietnam',
+      at: [11.94, 108.44],
+      portId: 'saigon',
+      pricePerKg: 4.6,
+    },
+    {
+      id: 'lam-dong',
+      name: 'Red Earth',
+      country: 'Vietnam',
+      at: [11.55, 107.8],
+      portId: 'saigon',
+      pricePerKg: 4.3,
+    },
+  ],
+  // The first product is the main blend, the one the stock model follows.
+  products: [
+    { id: 'hearth', name: 'Hearth', blend: { 'boa-vista': 0.7, 'la-palma': 0.3 }, share: 0.6 },
+    {
+      id: 'kindling',
+      name: 'Kindling',
+      blend: { 'boa-vista': 0.4, 'alto-mayo': 0.6 },
+      share: 0.15,
+    },
+    { id: 'lantern', name: 'Lantern', blend: { 'la-palma': 1 }, share: 0.15 },
+    { id: 'wick', name: 'Wick', blend: { gedeo: 1 }, share: 0.1 },
+  ],
+  cafes: cafes.map((c) => c.cafe),
+  people: [
+    person('founder', 'Nell Harker', 'Founder', null),
+    person('money-lead', 'Priya Nair', 'Head of money', 'founder'),
+    person('coffee-lead', 'Tom Avery', 'Head of coffee', 'founder'),
+    person('cafes-lead', 'Ruth Okafor', 'Head of cafés', 'founder'),
+    person('buyer', 'Inés Duarte', 'Bean buyer', 'coffee-lead'),
+    person('roaster', 'Sam Keane', 'Head roaster', 'coffee-lead'),
+    person('warehouse-lead', 'Imran Shah', 'Warehouse lead, Leeds', 'coffee-lead'),
+    person('technician', 'Jo Bright', 'Machine technician', 'cafes-lead'),
+    ...cafes.map((c) => c.manager),
+  ],
+  shipments: [
+    ...[-12, 2, 16, 30, 44, 58, 72, 86, 100, 114, 128, 142].map((departs, i) =>
+      shipment(`santos-${i + 1}`, ['Marigold', 'Tern', 'Sable'][i % 3], 'boa-vista', departs, 19),
+    ),
+    shipment('cartagena-1', 'Curlew', 'la-palma', -9, 16),
+    shipment('djibouti-1', 'Juniper', 'gedeo', -5, 18),
+    shipment('quetzal-1', 'Plover', 'antigua', -14, 22),
+    shipment('saigon-1', 'Heron', 'dalat', -20, 30),
+    // The two late ships of the year.
+    { ...shipment('late-1', 'Curlew', 'la-palma', -130, 16), arrives: -105, lateDays: 9 },
+    { ...shipment('late-2', 'Juniper', 'gedeo', -75, 18), arrives: -45, lateDays: 12 },
+  ],
+  stock: {
+    greenKg: { 'boa-vista': 1900, 'la-palma': 1540, 'serra-azul': 660, gedeo: 510 },
+    warehouseKg: 1210,
+    otherKgPerDay: 51,
+  },
+  events: [
+    { id: 'frost', date: '2023-07-18', title: 'Frost in Brazil raises the price of beans' },
+    { id: 'leeds', date: '2024-10-14', title: 'A new warehouse opens in Leeds' },
+    { id: 'summer', date: '2026-07-08', title: 'A hot summer sells more cold drinks' },
+    { id: 'late-ships', date: '2026-09-15', title: 'Two ships arrive late' },
+    { id: 'quayside', date: '2026-10-05', title: 'The Quayside café in Exeter gets quieter' },
+  ],
+};

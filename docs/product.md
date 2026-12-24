@@ -1,60 +1,62 @@
-# Norvane
+# Emberly
 
-## Company
+Emberly is a made-up coffee company that you explore by asking. Each question gets one sentence and
+one big diagram, built from approved parts and real numbers from the data set. It is for anyone:
+someone curious, someone worried, a manager, a new employee, an owner.
 
-Infrastructure monitoring sold by subscription.
+## The company
 
-- Plans: Team, Business, Enterprise.
-- Regions: UK & Ireland, DACH, Nordics, North America.
-- Headcount: about 150 to 340.
-- Reporting currency: GBP.
-- All customer, person and campaign names are invented.
+- Today is 30 November 2026. Financial years run December to November.
+- Founded in 2014 in Bristol. About 310 people; sales about £24m a year (cafés £14.5m, shops £7m,
+  online £2.5m).
+- Coffee comes from 14 partner farms in Brazil, Colombia, Ethiopia, Guatemala and Vietnam.
+- Ships bring the beans to one roastery in Bristol. Two warehouses, Bristol and Leeds, send roasted
+  coffee to 24 cafés in 9 cities, about 180 shops and offices, and an online store.
+- Four coffees: Hearth (the main blend), Kindling, Lantern and Wick.
+- The data is four years of monthly sales, costs and bean purchases, a year of daily café sales,
+  stock by place, ships and deliveries, people and their roles, and five events: a frost in Brazil, a new warehouse in Leeds, a hot
+  summer, two late ships and one café that struggles.
 
-The data covers December 2022 to November 2026. Financial years run December to November, so it
-holds four full years, FY2023 to FY2026.
+## Screens
 
-## Story
+- First screen: logo, question box, four suggestions, a turning globe with ships and the line
+  "Emberly is made up." Nothing else.
+- Answer: the question as title, one sentence with the number that matters, one picture, at most two
+  small facts, two or three follow-ups and the label "Prepared answer" or "Chosen by AI". Each has
+  its own address.
+- A question with no answer gets "I can't answer that yet" and the nearest questions.
+- Words are plain: no business jargon.
 
-Growth slows as the company grows, and losses shrink towards break-even. Quarter ends are strong;
-August and December are quiet.
+## Diagrams
 
-## Events
+Globe, supply chain, domino, flow chart, organisation chart, three-point text, the £4 cup, river of
+beans, timeline, side by side, calendar heat map and a 3D roastery. A screen is data (diagram name,
+lit items, sentence with named slots, facts, follow-ups) drawn from a registry and checked; anything
+unregistered gets the refusal.
 
-| Event               | When           | Visible as                                                                             |
-| ------------------- | -------------- | -------------------------------------------------------------------------------------- |
-| Nordics opens       | April 2024     | No Nordics revenue, customers or deals before; growth after                            |
-| Price change        | September 2024 | Higher value of new deals; more Team downgrades and lost customers for three months    |
-| Serious outage      | March 2025     | Uptime below 99.6%, more tickets, lower satisfaction; more customers lost April - June |
-| Hiring slowdown     | From July 2025 | Monthly net hires less than half of the twelve months before                           |
-| Large customer lost | February 2026  | One Enterprise DACH customer; a jump in revenue lost and a dip in retention            |
+The £4 cup: tax 67p, staff £1.15, rent 55p, milk 30p, beans 18p, cup and lid 15p, other 55p,
+profit 45p.
 
-## Management dashboard
+## Main story: the port in Brazil is closed
 
-The home page, drawn through the renderer: the headline figures, ARR over 48 months with the events
-marked, revenue year against year and by plan and region, and what needs attention. The other four
-departments show "Coming soon" and are not clickable.
+Each step is a follow-up the visitor clicks: the globe (Santos red, ships stop), the supply chain
+(the gap travels), the domino (which cafés run out first, on which day) with a slider from 0 to 90
+days closed, the flow chart (wait, use Colombian beans with their cost, or sell fewer blends) and
+the organisation chart ending on the person who must say yes. Every number comes from the stock
+model: stock, use per day and days at sea.
 
-## Asking a question
+## AI
 
-A question box is at the top of the dashboard and of every answer. Ten questions are prepared, each
-with its own screen of 3 to 5 blocks, one sentence computed from the data and follow-up questions.
+The model only chooses a diagram, what is lit and a sentence without any number; code checks the
+reply and fills in the numbers. It runs through the `claude` command, never an API key, only when a
+setting is on and only for localhost, never on the public site, with no tools, files, MCP or
+settings. Questions are at most 200 characters and a reply has 30 seconds.
 
-- Typed text is matched in the browser. A poor match, an unprepared question, or a period, region or
-  plan the answer does not cover gets "I can't answer that yet" with the nearest questions.
-- Each answer, and each narrowed view of it, has its own address.
-- Blocks that stay on the next screen travel to their new place (View Transitions); with reduced
-  motion, or without browser support, the screen changes at once.
-- Chart values show on hover and keyboard focus. Where a chart can be picked, one click narrows the
-  other blocks.
-- The layouts are written by hand. The page says so: choosing them with AI comes next.
+## Look, movement and speed
 
-## Design rules
-
-- Charts are drawn with our own SVG and CSS, without a chart library.
-- Desktop from 1280 to 1920 px, light and dark; a tidy message below 1024 px.
-- One accent colour, calm design, keyboard focus, contrast, reduced motion; the theme follows the
-  device.
-
-## Next task
-
-Choosing the layout with AI. Not built yet.
+A roastery at night: a dark room, warm paper type, one small fire, the ember, which moves from
+picture to picture and is the only thing that glows. One stage, no cards or panels, hand-drawn
+lines. Pictures travel and reshape into one another; reduced motion gives plain fades. A morning
+look follows the system setting. 3D loads only when needed, lowers its quality by itself and falls
+back to a flat map. The first screen is usable in two seconds; movement runs at 50 frames a second
+or more on an ordinary laptop. Screens below 1280 pixels wide get a short message.
