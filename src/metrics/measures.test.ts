@@ -1,8 +1,9 @@
+import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { dataset } from '../data/index.ts';
 import type { Customer } from '../data/types.ts';
 import { placeEvents } from '../dashboard/blocks/Trend.tsx';
-import { sources } from '../dashboard/registry.tsx';
+import { blockTypes, sources } from '../dashboard/registry.tsx';
 import type { TrendData } from '../dashboard/types.ts';
 import { attention } from './attention.ts';
 import { change, headlines } from './changes.ts';
@@ -78,5 +79,29 @@ describe('measures', () => {
         if (later.x < end) expect(event.row).toBeGreaterThan(later.row);
       }
     }
+  });
+
+  it('reports a figure that is worse than a year ago', () => {
+    const mrr = dataset.mrr.map((r) => (r.month === '2026-11' ? { ...r, closing: 0 } : r));
+    expect(attention({ ...dataset, mrr }, '2026-11').map((i) => i.title)).toContain(
+      'Annual recurring revenue is worse than a year ago',
+    );
+  });
+
+  it('draws chart values as text', () => {
+    const draw = (type: string, source: string) =>
+      renderToStaticMarkup(blockTypes[type](sources[source]()));
+    const trend = draw('trend', 'arr-history');
+    expect(trend).toContain('All monthly values');
+    expect(trend.match(/<tr/g)).toHaveLength(49);
+    expect(trend).toContain('Large customer lost');
+    const years = draw('years', 'revenue-by-year');
+    expect(years).toContain('FY2026 total');
+    expect(years.match(/<tr/g)).toHaveLength(13);
+    const plans = draw('breakdown', 'revenue-by-plan');
+    expect(plans.match(/£/g)!.length).toBeGreaterThanOrEqual(6);
+    expect(renderToStaticMarkup(blockTypes.attention({ items: [] }))).toContain(
+      'Nothing needs attention',
+    );
   });
 });

@@ -27,4 +27,9 @@ describe('data generator', () => {
     });
     expect([...new Set(repeated)]).toEqual([]);
   });
+
+  it('keeps different prospects apart', () => {
+    const prospects = simulate().deals.filter((d) => d.stage !== 'won');
+    expect(new Set(prospects.map((d) => d.company)).size).toBeGreaterThan(650);
+  });
 });

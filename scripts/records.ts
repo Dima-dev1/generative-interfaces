@@ -46,16 +46,24 @@ export function addCustomerRecords(random: Random, data: Dataset, accounts: Acco
     health.status = signals >= 2 ? 'at-risk' : signals === 1 ? 'watch' : 'good';
   }
 
-  // A deal that was not won is a prospect, so it must not carry a customer's name. The new
-  // name keeps the first word and draws no random numbers, so no other data changes.
-  const taken = new Set(data.customers.map((c) => c.name));
+  // A deal that was not won is a prospect, so it must not carry a customer's name. Each such
+  // prospect gets its own unused name with the same first word. No random numbers are drawn,
+  // so no other data changes.
+  const customers = new Set(data.customers.map((c) => c.name));
+  const taken = new Set([...customers, ...data.deals.map((d) => d.company)]);
+  const renamed = new Map<string, string>();
   for (const d of data.deals) {
-    if (d.stage === 'won' || !taken.has(d.company)) continue;
-    const [start] = d.company.split(' ');
-    const free = PLACE.flatMap((place) => NAME_END.map((end) => `${start} ${end}${place}`)).find(
-      (name) => !taken.has(name),
-    );
-    if (!free) throw new Error(`No free name left for ${d.company}`);
-    d.company = free;
+    if (d.stage === 'won' || !customers.has(d.company)) continue;
+    let name = renamed.get(d.company);
+    if (!name) {
+      const [start] = d.company.split(' ');
+      name = PLACE.flatMap((place) => NAME_END.map((end) => `${start} ${end}${place}`)).find(
+        (candidate) => !taken.has(candidate),
+      );
+      if (!name) throw new Error(`No free name left for ${d.company}`);
+      renamed.set(d.company, name);
+      taken.add(name);
+    }
+    d.company = name;
   }
 }
