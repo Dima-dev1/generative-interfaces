@@ -7,7 +7,7 @@ import { blockTypes, sources } from '../dashboard/registry.tsx';
 import type { TrendData } from '../dashboard/types.ts';
 import { attention } from './attention.ts';
 import { change, headlines } from './changes.ts';
-import { format } from './format.ts';
+import { format, formatTick } from './format.ts';
 
 const customer = (name: string, mrr: number, renewalDate: string, status = 'at-risk') =>
   ({ name, mrr, renewalDate, health: { status } }) as Customer;
@@ -15,7 +15,10 @@ const customer = (name: string, mrr: number, renewalDate: string, status = 'at-r
 describe('measures', () => {
   it('writes short numbers with a true minus sign', () => {
     expect(format(56_200_000, 'money')).toBe('£56.2m');
-    expect(format(-300_000, 'money')).toBe('\u2212£0.3m');
+    expect(format(-300_000, 'money')).toBe('\u2212£300k');
+    expect(format(27_000_000, 'money')).toBe('£27.0m');
+    expect(format(999_600, 'money')).toBe('£1.0m');
+    expect(formatTick(20_000_000)).toBe('£20m');
     expect(change(118.4, 100, 'ratio', 'last year')).toMatchObject({
       text: '+18.4%',
       tone: 'good',
@@ -24,7 +27,7 @@ describe('measures', () => {
       text: '\u22122.0 pts',
       tone: 'bad',
     });
-    expect(change(-200_000, -500_000, 'money', 'last month').text).toBe('+£0.3m');
+    expect(change(-200_000, -500_000, 'money', 'last month').text).toBe('+£300k');
   });
 
   it('compares six figures with last month and last year', () => {
@@ -95,11 +98,17 @@ describe('measures', () => {
     expect(trend).toContain('All monthly values');
     expect(trend.match(/<tr/g)).toHaveLength(49);
     expect(trend).toContain('Large customer lost');
+    // Each marker ends at the height of its month on an axis that tops out at £60m.
+    const { points } = sources['arr-history']() as TrendData;
+    const opening = points.find((p) => p.month === '2024-04')!.value;
+    expect(trend).toContain(`bottom:${(100 * opening) / 60_000_000}%`);
     const years = draw('years', 'revenue-by-year');
     expect(years).toContain('FY2026 total');
     expect(years.match(/<tr/g)).toHaveLength(13);
     const plans = draw('breakdown', 'revenue-by-plan');
     expect(plans.match(/£/g)!.length).toBeGreaterThanOrEqual(6);
+    expect(plans).toContain('FY2025 (grey)');
+    expect(years).toContain('December to November');
     expect(renderToStaticMarkup(blockTypes.attention({ items: [] }))).toContain(
       'Nothing needs attention',
     );

@@ -31,7 +31,7 @@ describe('home page', () => {
     const html = renderToStaticMarkup(<Home />);
     const current = arr(dataset, months(dataset).at(-1)!);
     expect(html).toContain('Norvane');
-    expect(html).toContain(`£${(current / 1e6).toFixed(1).replace(/\.0$/, '')}m`);
+    expect(html).toContain(`£${(current / 1e6).toFixed(1)}m`);
     expect(html).toContain('November 2026');
     expect(html).toContain('data-type="figures"');
     expect(html.match(/vs last year/g)).toHaveLength(6);

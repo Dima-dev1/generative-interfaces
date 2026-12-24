@@ -18,10 +18,10 @@ const layout: Layout = [
     type: 'years',
     title: 'Revenue, year against year',
     source: 'revenue-by-year',
-    size: 'two-thirds',
+    size: 'full',
   },
-  { type: 'breakdown', title: 'Revenue by plan', source: 'revenue-by-plan', size: 'third' },
-  { type: 'breakdown', title: 'Revenue by region', source: 'revenue-by-region', size: 'third' },
+  { type: 'breakdown', title: 'Revenue by plan', source: 'revenue-by-plan', size: 'medium' },
+  { type: 'breakdown', title: 'Revenue by region', source: 'revenue-by-region', size: 'medium' },
 ];
 
 export default function Home() {
