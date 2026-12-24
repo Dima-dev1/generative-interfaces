@@ -58,7 +58,7 @@ export function Trend(data: TrendData) {
                 left: `${e.x}%`,
                 top: `${-(e.row + 1.25)}rem`,
                 // The marker stops short of the data line.
-                bottom: `calc(${(100 * (points.find((p) => p.month === e.month)?.value ?? 0)) / top}% + 0.5rem)`,
+                bottom: `calc(${(100 * (points.find((p) => p.month === e.month)?.value ?? 0)) / top}% + 2rem)`,
               }}
               title={`${e.title}, ${monthName(e.month)}`}
             >
