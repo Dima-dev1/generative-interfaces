@@ -9,6 +9,7 @@ const NEAREST = 3;
 /** Other ways to ask each prepared question. */
 const wordings: Record<string, string[]> = {
   'support-9': [
+    'churn',
     'why did churn rise',
     'why did more customers leave',
     'what caused the churn increase',
@@ -30,6 +31,7 @@ const covered: Record<string, string[]> = {
   'support-9': ['spring', 'march', 'april', 'may', 'june', '2025'],
   'management-2': ['2023', '2024', '2025', '2026'],
   'management-4': ['last 12 months'],
+  'management-7': ['last 12 months'],
   'finance-3': ['2025', '2026'],
   'sales-3': ['2023', '2024', '2025', '2026'],
   'support-6': ['last 12 months'],
@@ -38,7 +40,8 @@ const covered: Record<string, string[]> = {
 
 const PERIOD =
   /\b(?:last 12 months|(?:last|this|next|past) (?:week|month|quarter|year)|today|yesterday|tomorrow|january|february|march|april|june|july|august|september|october|november|december|(?:in|during) may|may (?=20)|spring|summer|autumn|winter|q[1-4]|(?:fy ?)?20\d\d|fy ?\d\d)\b/g;
-const SEGMENT = /\b(?:uk|ireland|britain|dach|germany|nordics?|america|team|business|enterprise)\b/;
+const SEGMENT =
+  /\b(?:uk|ireland|britain|dach|germany|nordics?|america|team|business (?:plan|customers)|enterprise)\b/;
 
 const STOP = new Set(
   (
