@@ -1,4 +1,4 @@
-import { format, monthName, shortMonth } from '../../metrics/format.ts';
+import { format, formatTick, monthName, shortMonth } from '../../metrics/format.ts';
 import { across, line, ticks } from '../scale.ts';
 import { isList, isNumber, isObject, isText } from '../shape.ts';
 import type { TrendData } from '../types.ts';
@@ -47,7 +47,7 @@ export function Trend(data: TrendData) {
         <div className={styles.plot} role="img" aria-label="Annual recurring revenue by month">
           {axis.map((tick) => (
             <span key={tick} className={styles.grid} style={{ top: at(tick) }}>
-              <span className={styles.yTick}>{format(tick, 'money')}</span>
+              <span className={styles.yTick}>{formatTick(tick)}</span>
             </span>
           ))}
           {events.map((e) => (
@@ -57,8 +57,8 @@ export function Trend(data: TrendData) {
               style={{
                 left: `${e.x}%`,
                 top: `${-(e.row + 1.25)}rem`,
-                // The marker stops short of the data line.
-                bottom: `calc(${(100 * (points.find((p) => p.month === e.month)?.value ?? 0)) / top}% + 2rem)`,
+                // The marker ends on the data line.
+                bottom: `${(100 * (points.find((p) => p.month === e.month)?.value ?? 0)) / top}%`,
               }}
               title={`${e.title}, ${monthName(e.month)}`}
             >

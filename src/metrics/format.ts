@@ -10,7 +10,8 @@ const fixed = new Intl.NumberFormat('en-GB', {
 const whole = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 0 });
 
 function money(size: number) {
-  if (size >= 1e5) return `£${oneDecimal.format(size / 1e6)}m`;
+  // From £999,500 thousands would round to £1,000k.
+  if (size >= 999_500) return `£${fixed.format(size / 1e6)}m`;
   if (size >= 1e3) return `£${whole.format(size / 1e3)}k`;
   return `£${whole.format(size)}`;
 }
@@ -25,6 +26,10 @@ export function format(value: number, kind: Format) {
         : `${oneDecimal.format(size * 100)}%`;
   return value < 0 && /[1-9]/.test(text) ? `${MINUS}${text}` : text;
 }
+
+/** Money on a chart axis, where round millions stay whole. */
+export const formatTick = (value: number) =>
+  value >= 1e6 ? `£${oneDecimal.format(value / 1e6)}m` : format(value, 'money');
 
 /** A difference with its sign. `unit` 'ratio' is a relative change, 'points' a gap between rates. */
 export function formatChange(value: number, unit: 'ratio' | 'points' | 'money') {

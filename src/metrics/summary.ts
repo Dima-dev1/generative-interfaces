@@ -15,6 +15,6 @@ export function summary(figures: Figure[], runwayMonths: number | null) {
   const cash =
     runwayMonths === null
       ? 'cash is not falling'
-      : `cash covers ${Math.floor(runwayMonths)} months`;
+      : `cash runway is ${Math.floor(runwayMonths)} months`;
   return `Annual recurring revenue is ${format(arr.value, 'money')}${movement}; ${outcome} and ${cash}.`;
 }

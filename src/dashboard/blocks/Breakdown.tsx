@@ -15,7 +15,12 @@ export const isBreakdownData = (data: unknown): data is BreakdownData =>
 export function Breakdown({ current, previous, segments }: BreakdownData) {
   const max = Math.max(1, ...segments.flatMap((s) => [s.current, s.previous]));
   return (
-    <ul className={styles.segments}>
+    <>
+      <p className={styles.key}>
+        <span className={styles.nowKey}>{current} (teal)</span> against{' '}
+        <span className={styles.thenKey}>{previous} (grey)</span>
+      </p>
+      <ul className={styles.segments}>
       {segments.map((s) => (
         <li key={s.name}>
           <p className={styles.row}>
@@ -38,6 +43,7 @@ export function Breakdown({ current, previous, segments }: BreakdownData) {
           </p>
         </li>
       ))}
-    </ul>
+      </ul>
+    </>
   );
 }

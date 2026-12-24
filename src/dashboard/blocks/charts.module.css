@@ -7,8 +7,16 @@
   font-size: 0.75rem;
 }
 
-.years {
+.chart.years {
+  flex: none;
+  height: 20rem;
+  min-height: 0;
   padding-top: 0.5rem;
+}
+
+.caption {
+  font-size: 0.75rem;
+  color: var(--muted);
 }
 
 .plot {
@@ -55,6 +63,20 @@
   color: var(--muted);
 }
 
+/* A hollow dot where the marker meets the line. */
+.event::after {
+  position: absolute;
+  bottom: -3.5px;
+  left: -4px;
+  box-sizing: border-box;
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--prior-1);
+  border-radius: 50%;
+  background: var(--surface);
+  content: '';
+}
+
 .plot path.current,
 .year[data-age='0'] {
   stroke: var(--accent);
@@ -84,8 +106,8 @@
 
 .point span {
   position: absolute;
-  right: 0;
-  bottom: 0.5rem;
+  top: 0.5rem;
+  left: 0.25rem;
   font-weight: 500;
   white-space: nowrap;
 }

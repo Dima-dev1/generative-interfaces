@@ -1,4 +1,4 @@
-import { format } from '../../metrics/format.ts';
+import { format, formatTick } from '../../metrics/format.ts';
 import { across, line, ticks } from '../scale.ts';
 import { isList, isNumber, isObject, isText } from '../shape.ts';
 import type { YearsData } from '../types.ts';
@@ -27,11 +27,12 @@ export function Years({ years }: YearsData) {
     );
   return (
     <>
+      <p className={styles.caption}>Financial years run December to November.</p>
       <div className={`${styles.chart} ${styles.years}`}>
         <div className={styles.plot} role="img" aria-label="Monthly revenue by financial year">
           {axis.map((tick) => (
             <span key={tick} className={styles.grid} style={{ top: `${at(tick)}%` }}>
-              <span className={styles.yTick}>{format(tick, 'money')}</span>
+              <span className={styles.yTick}>{formatTick(tick)}</span>
             </span>
           ))}
           <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">

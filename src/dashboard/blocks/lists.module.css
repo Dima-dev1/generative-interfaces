@@ -30,7 +30,9 @@
 
 .segments {
   display: flex;
+  flex: 1;
   flex-direction: column;
+  justify-content: space-between;
   gap: 1.25rem;
 }
 
@@ -52,4 +54,24 @@
 
 .then {
   fill: var(--prior-1);
+}
+
+.key {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.nowKey::before,
+.thenKey::before {
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.375rem;
+  margin-right: 0.375rem;
+  background: var(--accent);
+  content: '';
+  vertical-align: middle;
+}
+
+.thenKey::before {
+  background: var(--prior-1);
 }
