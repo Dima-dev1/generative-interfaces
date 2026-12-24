@@ -1,13 +1,21 @@
-[data-series='0'] {
+.key [data-series='0'],
+.plot [data-series='0'],
+.bars [data-series='0'] {
   --series: var(--accent);
 }
-[data-series='1'] {
+.key [data-series='1'],
+.plot [data-series='1'],
+.bars [data-series='1'] {
   --series: var(--prior-1);
 }
-[data-series='2'] {
+.key [data-series='2'],
+.plot [data-series='2'],
+.bars [data-series='2'] {
   --series: var(--bad);
 }
-[data-series='3'] {
+.key [data-series='3'],
+.plot [data-series='3'],
+.bars [data-series='3'] {
   --series: var(--prior-3);
 }
 .key {
