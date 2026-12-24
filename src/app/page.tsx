@@ -2,6 +2,7 @@ import { Dashboard } from '@/dashboard/Dashboard';
 import { headline } from '@/dashboard/registry';
 import type { Layout } from '@/dashboard/types';
 import { monthName } from '@/metrics/format';
+import { Ask } from './Ask';
 import { Shell } from './Shell';
 import styles from './shell.module.css';
 
@@ -33,6 +34,7 @@ export default function Home() {
         <p className={styles.month}>{monthName(month)}</p>
         <p className={styles.sentence}>{sentence}</p>
       </header>
+      <Ask />
       <Dashboard layout={layout} />
     </Shell>
   );
