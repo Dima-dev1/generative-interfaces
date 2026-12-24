@@ -1,7 +1,7 @@
 // The customers as they stand at the end of the data.
 import type { Customer, Dataset } from '../src/data/types.ts';
 import { MONTHS, monthAt } from './calendar.ts';
-import type { Account } from './company.ts';
+import { NAME_END, PLACE, type Account } from './company.ts';
 import type { Random } from './random.ts';
 
 export function addCustomerRecords(random: Random, data: Dataset, accounts: Account[]) {
@@ -46,9 +46,16 @@ export function addCustomerRecords(random: Random, data: Dataset, accounts: Acco
     health.status = signals >= 2 ? 'at-risk' : signals === 1 ? 'watch' : 'good';
   }
 
-  // A deal that was not won is a prospect, so it must not carry a customer's name.
+  // A deal that was not won is a prospect, so it must not carry a customer's name. The new
+  // name keeps the first word and draws no random numbers, so no other data changes.
   const taken = new Set(data.customers.map((c) => c.name));
   for (const d of data.deals) {
-    while (d.stage !== 'won' && taken.has(d.company)) d.company += ' Group';
+    if (d.stage === 'won' || !taken.has(d.company)) continue;
+    const [start] = d.company.split(' ');
+    const free = PLACE.flatMap((place) => NAME_END.map((end) => `${start} ${end}${place}`)).find(
+      (name) => !taken.has(name),
+    );
+    if (!free) throw new Error(`No free name left for ${d.company}`);
+    d.company = free;
   }
 }
