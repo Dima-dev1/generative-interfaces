@@ -28,7 +28,12 @@ function drawBlock(block: unknown, sources: Record<string, () => unknown>, key: 
     console.error(`Block ${key} could not be drawn`, error);
   }
   return (
-    <section key={key} className={styles.block} data-size={knownSize ?? 'small'}>
+    <section
+      key={key}
+      className={styles.block}
+      data-size={knownSize ?? 'small'}
+      data-type={content ? String(type) : undefined}
+    >
       {typeof title === 'string' && <h2 className={styles.title}>{title}</h2>}
       {content ?? <p className={styles.note}>This block is not available.</p>}
     </section>

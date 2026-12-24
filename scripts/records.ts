@@ -1,7 +1,7 @@
 // The customers as they stand at the end of the data.
 import type { Customer, Dataset } from '../src/data/types.ts';
 import { MONTHS, monthAt } from './calendar.ts';
-import type { Account } from './company.ts';
+import { NAME_END, PLACE, type Account } from './company.ts';
 import type { Random } from './random.ts';
 
 export function addCustomerRecords(random: Random, data: Dataset, accounts: Account[]) {
@@ -46,9 +46,24 @@ export function addCustomerRecords(random: Random, data: Dataset, accounts: Acco
     health.status = signals >= 2 ? 'at-risk' : signals === 1 ? 'watch' : 'good';
   }
 
-  // A deal that was not won is a prospect, so it must not carry a customer's name.
-  const taken = new Set(data.customers.map((c) => c.name));
+  // A deal that was not won is a prospect, so it must not carry a customer's name. Each such
+  // prospect gets its own unused name with the same first word. No random numbers are drawn,
+  // so no other data changes.
+  const customers = new Set(data.customers.map((c) => c.name));
+  const taken = new Set([...customers, ...data.deals.map((d) => d.company)]);
+  const renamed = new Map<string, string>();
   for (const d of data.deals) {
-    while (d.stage !== 'won' && taken.has(d.company)) d.company += ' Group';
+    if (d.stage === 'won' || !customers.has(d.company)) continue;
+    let name = renamed.get(d.company);
+    if (!name) {
+      const [start] = d.company.split(' ');
+      name = PLACE.flatMap((place) => NAME_END.map((end) => `${start} ${end}${place}`)).find(
+        (candidate) => !taken.has(candidate),
+      );
+      if (!name) throw new Error(`No free name left for ${d.company}`);
+      renamed.set(d.company, name);
+      taken.add(name);
+    }
+    d.company = name;
   }
 }

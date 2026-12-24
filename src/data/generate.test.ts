@@ -13,4 +13,23 @@ describe('data generator', () => {
       expect(readFileSync(new URL(file, folder), 'utf8') === text, file).toBe(true);
     }
   });
+
+  it('never repeats a word in a name', () => {
+    const data = simulate();
+    const names = [
+      ...data.customers.map((c) => c.name),
+      ...data.deals.flatMap((d) => [d.company, d.owner]),
+      ...data.campaigns.map((c) => c.campaign),
+    ];
+    const repeated = names.filter((name) => {
+      const words = name.toLowerCase().split(/[\s-]+/);
+      return new Set(words).size !== words.length;
+    });
+    expect([...new Set(repeated)]).toEqual([]);
+  });
+
+  it('keeps different prospects apart', () => {
+    const prospects = simulate().deals.filter((d) => d.stage !== 'won');
+    expect(new Set(prospects.map((d) => d.company)).size).toBeGreaterThan(650);
+  });
 });
