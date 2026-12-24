@@ -14,7 +14,7 @@ import type { Scene } from '../contracts/scene.ts';
 import { ChainLine } from '../diagrams/chain-line.tsx';
 import { FORGOTTEN, remember, riderOf, routeAt, shown } from '../diagrams/chain-travel.ts';
 import { FLAME } from '../design/logo.ts';
-import { SHAPES } from '../design/shapes.ts';
+import { SHAPES, wobble } from '../design/shapes.ts';
 import { FADE, MOTION, ORDER, STAGGER } from '../design/tokens.ts';
 import { Globe } from '../globe/Globe.tsx';
 import { RIDERS } from '../globe/unroll.ts';
@@ -30,6 +30,18 @@ export function Show({ scene }: { scene: Scene }) {
   useEffect(() => set(scene), [set, scene]);
   return null;
 }
+
+const tilePath = (w: number) =>
+  wobble(
+    [
+      [-w / 2, -72],
+      [w / 2, -72],
+      [w / 2, 72],
+      [-w / 2, 72],
+    ],
+    7,
+    true,
+  );
 
 export function Stage({ children }: { children: ReactNode }) {
   const [memory, setScene] = useReducer(
@@ -84,7 +96,10 @@ export function Stage({ children }: { children: ReactNode }) {
   const at = new Map(items.map((item) => [item.id, item]));
   const gap = chain ? chain.data.items.findIndex((item) => item.state === 'problem') : -1;
   // The ember rides the head of the route to the port, then runs on ahead of a gap.
-  const rest = picture && (gap > 0 ? items.at(-1) : at.get(picture.lit[0]));
+  // With nothing to light on the domino it waits at the first tile.
+  const lit =
+    at.get(picture?.lit[0] ?? '') ?? (picture?.diagram === 'domino' ? items[0] : undefined);
+  const rest = gap > 0 ? items.at(-1) : lit;
   const head = route?.[Math.round(p * RIDERS.port)];
   const ember = head ? { x: head[0], y: head[1] } : rest;
   // Reduced motion: a new key per scene, so old and new cross-fade and nothing travels.
@@ -94,11 +109,14 @@ export function Stage({ children }: { children: ReactNode }) {
   const leave = { opacity: 0, transition: still ? { duration: FADE } : MOTION.leave };
   // While the globe turns, places follow it at once.
   // While `p` runs, it alone places things.
-  const travel = moving
-    ? { duration: 0 }
-    : turn
-      ? { duration: 0.2, ease: 'linear' as const }
-      : { ...MOTION.travel, delay: ORDER.travel };
+  const travel =
+    moving || memory.live
+      ? { duration: 0 }
+      : turn
+        ? { duration: 0.2, ease: 'linear' as const }
+        : { ...MOTION.travel, delay: ORDER.travel };
+  // A tile keeps its place while the slider changes who stands on it.
+  const slot = (id: string, i: number) => (scene?.diagram === 'domino' ? `tile:${i}` : id);
   const fade = { duration: still ? FADE : 0 };
 
   return (
@@ -141,7 +159,7 @@ export function Stage({ children }: { children: ReactNode }) {
           })}
           {items.map((item, i) => (
             <motion.g
-              key={key(item.id)}
+              key={key(slot(item.id, i))}
               className={item.state}
               initial={{ x: item.x, y: item.y, opacity: 0 }}
               animate={{
@@ -152,17 +170,23 @@ export function Stage({ children }: { children: ReactNode }) {
               }}
               exit={leave}
             >
-              <path
-                className={`shape ${item.state ?? ''}`}
-                transform={`translate(-24 -24)`}
-                d={SHAPES[item.shape]}
-                style={chain ? { fill: 'var(--bg)' } : undefined}
-              />
-              {item.state === 'problem' && <path className="shape problem" d="M-20 20 L20 -20" />}
+              <g transform={item.lean ? `rotate(${item.lean} 0 72)` : undefined}>
+                {item.tile && (
+                  <path className={`shape tile ${item.state ?? ''}`} d={tilePath(item.tile)} />
+                )}
+                <path
+                  className={`shape ${item.state ?? ''}`}
+                  transform={`translate(-24 -24)`}
+                  d={SHAPES[item.shape]}
+                  style={chain ? { fill: 'var(--bg)' } : undefined}
+                />
+                {item.state === 'problem' && <path className="shape problem" d="M-20 20 L20 -20" />}
+              </g>
               {item.named && (
                 <g opacity={moving ? part.rest : 1}>
-                  <text y={44}>{item.label}</text>
-                  <text className="small" y={62}>
+                  {/* Tile names alternate in height so neighbours do not collide. */}
+                  <text y={item.tile ? 100 + (i % 2) * 40 : 44}>{item.label}</text>
+                  <text className="small" y={item.tile ? 118 + (i % 2) * 40 : 62}>
                     {item.caption}
                   </text>
                 </g>

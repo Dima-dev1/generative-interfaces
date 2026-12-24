@@ -10,9 +10,17 @@ export interface Memory {
   globe: Scene | null;
   chain: Scene | null;
   travels: boolean;
+  /** The same scene again with new numbers: everything moves at once. */
+  live: boolean;
 }
 
-export const FORGOTTEN: Memory = { scene: null, globe: null, chain: null, travels: false };
+export const FORGOTTEN: Memory = {
+  scene: null,
+  globe: null,
+  chain: null,
+  travels: false,
+  live: false,
+};
 
 export function remember(memory: Memory, scene: Scene): Memory {
   if (scene === memory.scene) return memory;
@@ -22,6 +30,7 @@ export function remember(memory: Memory, scene: Scene): Memory {
     globe: scene.diagram === 'globe' ? scene : memory.globe,
     chain: scene.diagram === 'chain' ? scene : memory.chain,
     travels: pair === 'chain,globe',
+    live: scene.id === memory.scene?.id,
   };
 }
 

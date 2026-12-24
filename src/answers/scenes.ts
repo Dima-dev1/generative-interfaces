@@ -1,3 +1,4 @@
+import { fall } from '../diagrams/domino.ts';
 import type { DiagramName, Fact, Scene, SceneItem, SceneLink } from '../contracts/scene.ts';
 import * as d from './facts.ts';
 import { places } from './home.ts';
@@ -25,8 +26,6 @@ const tree = (boss: string, ids: string[]) => ({
 });
 
 const santos = d.port('santos');
-const firstOut = d.closed.cafes.find((c) => c.day === d.closed.firstCafeDay)!;
-const firstCafe = company.cafes.find((c) => c.id === firstOut.id)!;
 const countries = new Set(company.farms.map((f) => f.country)).size;
 
 /** Farm to café, with one number under each step. */
@@ -142,14 +141,8 @@ const DRAFTS: Record<SceneId, () => Draft> = {
   }),
   'port-fall': () => ({
     diagram: 'domino',
-    say: ['{1} runs out first, on day {0}.', d.closed.firstCafeDay!, firstCafe.name],
-    items: [
-      item('roastery', 'Roastery', `day ${d.closed.beansOutDay}`),
-      item('warehouse', 'Warehouse', `day ${d.closed.warehouseOutDay}`),
-      d.cafeItem(firstCafe, `day ${d.closed.firstCafeDay}`),
-    ],
+    ...fall(company, d.CLOSED_DAYS),
     links: 'line',
-    lit: [`cafe:${firstCafe.id}`],
     closedDays: d.CLOSED_DAYS,
     next: ['port-choice', 'struggling'],
   }),

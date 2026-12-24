@@ -1,5 +1,6 @@
 // Layouts are pure: (scene, size) → items with ids and positions.
 import { chainLayout, STATIONS } from '../diagrams/chain.ts';
+import { dominoLayout } from '../diagrams/domino.ts';
 import type { DiagramName, Scene, SceneItem } from '../contracts/scene.ts';
 import type { ShapeName } from '../design/shapes.ts';
 import { centreOf, closedPort, spot } from '../globe/view.ts';
@@ -8,7 +9,15 @@ export interface Size {
   width: number;
   height: number;
 }
-export type Placed = SceneItem & { x: number; y: number; shape: ShapeName; named: boolean };
+export type Placed = SceneItem & {
+  x: number;
+  y: number;
+  shape: ShapeName;
+  named: boolean;
+  /** Width of the standing tile behind the shape, and how far it leans, in degrees. */
+  tile?: number;
+  lean?: number;
+};
 export type Layout = (scene: Scene, size: Size, turn?: number) => Placed[];
 
 const shapeOf = ({ id }: SceneItem): ShapeName => {
@@ -80,7 +89,17 @@ const chain: Layout = (scene, size) => {
   });
 };
 
-const LAYOUTS: Partial<Record<DiagramName, Layout>> = { globe, chain };
+/** Beans, warehouse, then the cafés as they fall. */
+const domino: Layout = (scene, size) => {
+  const tiles = dominoLayout(scene.data.items, size);
+  return scene.data.items.map((item, i) => {
+    const { at, tile, lean } = tiles[i];
+    const shape = item.id === 'roastery' ? 'sack' : shapeOf(item);
+    return { ...item, x: at[0], y: at[1], shape, named: true, tile, lean };
+  });
+};
+
+const LAYOUTS: Partial<Record<DiagramName, Layout>> = { globe, chain, domino };
 
 /** Diagrams without a layout of their own use the grid. */
 export const layout = (scene: Scene, size: Size, turn?: number) =>

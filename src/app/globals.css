@@ -234,3 +234,39 @@ text.small {
     text-align: center;
   }
 }
+/* Standing tiles are cream; fallen ones only keep their red outline. */
+.tile {
+  fill: var(--bg);
+  stroke: var(--type);
+}
+.tile.problem {
+  stroke: var(--problem);
+}
+.slider {
+  position: fixed;
+  left: calc(33.333% + 64px);
+  right: 64px;
+  bottom: 40px;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 4px 24px;
+}
+.slider span {
+  grid-column: 1 / -1;
+}
+.slider input {
+  width: 100%;
+  accent-color: var(--ember);
+}
+.slider output {
+  min-width: 2ch;
+  font-size: calc(var(--t-sentence) * 1.25);
+  font-weight: 500;
+}
+@media (max-width: 1279px) {
+  .slider {
+    display: none;
+  }
+}
