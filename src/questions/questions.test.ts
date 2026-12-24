@@ -15,11 +15,13 @@ const periods = {
 };
 
 /** The months a row belongs to; the customer records are a snapshot of the latest month. */
-function rowMonths(row: object): string[] {
+function rowMonths(row: object, fields: string[]): string[] {
   if ('month' in row) return [row.month as string];
   if ('created' in row) {
     const { created, closed } = row as { created: string; closed: string | null };
-    return [created, closed ?? created].map((date) => date.slice(0, 7));
+    // A question about closed deals is only served by deals closed in that month.
+    if (fields.includes('closed')) return closed ? [closed.slice(0, 7)] : [];
+    return [created.slice(0, 7)];
   }
   return [all.at(-1)!];
 }
@@ -42,7 +44,7 @@ describe('question list', () => {
       for (const { dataset: name, fields } of question.needs) {
         const rows: object[] = dataset[name];
         for (const month of periods[question.comparison]) {
-          const found = rows.filter((row) => rowMonths(row).includes(month));
+          const found = rows.filter((row) => rowMonths(row, fields).includes(month));
           const complete = found.every((row) => fields.every((field) => Object.hasOwn(row, field)));
           if (!found.length || !complete) missing.push(`${question.id} ${name} ${month}`);
         }

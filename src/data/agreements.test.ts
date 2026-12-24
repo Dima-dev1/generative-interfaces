@@ -42,6 +42,22 @@ describe('agreements, all 48 months', () => {
     }
   });
 
+  it('matches net and gross retention recomputed from the MRR rows', () => {
+    for (let end = 11; end < months.length; end++) {
+      let net = 1;
+      let gross = 1;
+      for (const month of months.slice(end - 11, end + 1)) {
+        const rows = at(d.mrr, month);
+        const opening = sum(rows, (r) => r.opening);
+        const lost = sum(rows, (r) => r.contraction + r.churned);
+        net *= (opening - lost + sum(rows, (r) => r.expansion)) / opening;
+        gross *= (opening - lost) / opening;
+      }
+      expect(metrics.netRetention(d, months[end])).toBeCloseTo(net, 10);
+      expect(metrics.grossRetention(d, months[end])).toBeCloseTo(gross, 10);
+    }
+  });
+
   it('adds customer records up to the last month', () => {
     for (const { plan, region } of segments) {
       const records = d.customers.filter((c) => c.plan === plan && c.region === region);
@@ -136,4 +152,13 @@ describe('agreements, all 48 months', () => {
       );
     }
   });
+});
+
+it('customer records agree with the support backlog and pipeline names', () => {
+  const last = d.cash.at(-1)!.month;
+  const backlog = d.support.reduce((n, r) => n + (r.month === last ? r.backlog : 0), 0);
+  const tickets = d.customers.reduce((n, c) => n + c.health.openTickets, 0);
+  expect(tickets).toBeLessThanOrEqual(backlog);
+  const names = new Set(d.customers.map((c) => c.name));
+  expect(d.deals.filter((d) => d.stage !== 'won' && names.has(d.company))).toEqual([]);
 });

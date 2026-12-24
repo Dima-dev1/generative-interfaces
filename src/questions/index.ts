@@ -55,7 +55,7 @@ const list: Record<QuestionDepartment, Entry[]> = {
     ],
     [
       'Do we keep the revenue of existing customers?',
-      'same-month-last-year',
+      'year-on-year',
       need('mrr', 'opening', 'expansion', 'contraction', 'churned'),
     ],
     ['How many customers do we have?', 'same-month-last-year', need('customerCounts', 'closing')],
@@ -120,9 +120,21 @@ const list: Record<QuestionDepartment, Entry[]> = {
       'year-on-year',
       need('deals', 'plan', 'created', 'closed'),
     ],
-    ['Who is closing the most?', 'last-12-months', need('deals', 'owner', 'stage', 'mrr')],
-    ['Which sources bring won deals?', 'year-on-year', need('deals', 'source', 'stage', 'mrr')],
-    ['How large is a typical new deal?', 'same-month-last-year', need('deals', 'plan', 'mrr')],
+    [
+      'Who is closing the most?',
+      'last-12-months',
+      need('deals', 'owner', 'stage', 'mrr', 'closed'),
+    ],
+    [
+      'Which sources bring won deals?',
+      'year-on-year',
+      need('deals', 'source', 'stage', 'mrr', 'closed'),
+    ],
+    [
+      'How large is a typical new deal?',
+      'same-month-last-year',
+      need('deals', 'plan', 'mrr', 'stage', 'closed'),
+    ],
     [
       'How much do existing customers expand or shrink?',
       'last-12-months',

@@ -7,7 +7,7 @@ Generated from `src/questions/index.ts`; a test keeps them equal.
 - `management-1` How much annual recurring revenue do we have? Needs: mrr (closing). Compare: previous-month.
 - `management-2` How fast is recurring revenue growing? Needs: mrr (opening, closing). Compare: financial-years.
 - `management-3` Are we getting closer to break-even? Needs: mrr (closing, services); costs (hosting, support, sales, marketing, research, administration). Compare: last-12-months.
-- `management-4` Do we keep the revenue of existing customers? Needs: mrr (opening, expansion, contraction, churned). Compare: same-month-last-year.
+- `management-4` Do we keep the revenue of existing customers? Needs: mrr (opening, expansion, contraction, churned). Compare: year-on-year.
 - `management-5` How many customers do we have? Needs: customerCounts (closing). Compare: same-month-last-year.
 - `management-6` How long will the cash last? Needs: cash (closing, moneyIn, moneyOut). Compare: previous-month.
 - `management-7` Which regions drive growth? Needs: mrr (region, added, expansion, closing). Compare: year-on-year.
@@ -30,9 +30,9 @@ Generated from `src/questions/index.ts`; a test keeps them equal.
 - `sales-2` What is in the pipeline, by stage? Needs: deals (stage, mrr). Compare: latest-month.
 - `sales-3` What is our win rate? Needs: deals (stage, closed). Compare: financial-years.
 - `sales-4` How long does a sale take on each plan? Needs: deals (plan, created, closed). Compare: year-on-year.
-- `sales-5` Who is closing the most? Needs: deals (owner, stage, mrr). Compare: last-12-months.
-- `sales-6` Which sources bring won deals? Needs: deals (source, stage, mrr). Compare: year-on-year.
-- `sales-7` How large is a typical new deal? Needs: deals (plan, mrr). Compare: same-month-last-year.
+- `sales-5` Who is closing the most? Needs: deals (owner, stage, mrr, closed). Compare: last-12-months.
+- `sales-6` Which sources bring won deals? Needs: deals (source, stage, mrr, closed). Compare: year-on-year.
+- `sales-7` How large is a typical new deal? Needs: deals (plan, mrr, stage, closed). Compare: same-month-last-year.
 - `sales-8` How much do existing customers expand or shrink? Needs: mrr (plan, expansion, contraction). Compare: last-12-months.
 
 ## Support
