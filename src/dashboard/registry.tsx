@@ -9,13 +9,20 @@ import { revenueBy } from '../metrics/segments.ts';
 import { summary } from '../metrics/summary.ts';
 import { Attention, isAttentionData } from './blocks/Attention.tsx';
 import { Breakdown, isBreakdownData } from './blocks/Breakdown.tsx';
+import { Bars, isBarsData } from './blocks/Bars.tsx';
 import { Figures, isFiguresData } from './blocks/Figures.tsx';
+import { isListData, List } from './blocks/List.tsx';
+import { isMonthsData, Months } from './blocks/Months.tsx';
+import type { Selecting } from './blocks/pick.tsx';
 import { isTrendData, Trend } from './blocks/Trend.tsx';
 import { isYearsData, Years } from './blocks/Years.tsx';
 import type { AttentionData, BreakdownData, FiguresData, TrendData, YearsData } from './types.ts';
 
 /** Draws the data, or returns null when it has the wrong shape. */
-export const blockTypes: Record<string, (data: unknown) => ReactNode> = {
+export const blockTypes: Record<string, (data: unknown, select?: Selecting) => ReactNode> = {
+  months: (data, select) => (isMonthsData(data) ? <Months {...data} select={select} /> : null),
+  bars: (data, select) => (isBarsData(data) ? <Bars {...data} select={select} /> : null),
+  list: (data) => (isListData(data) ? <List {...data} /> : null),
   figures: (data) => (isFiguresData(data) ? <Figures {...data} /> : null),
   trend: (data) => (isTrendData(data) ? <Trend {...data} /> : null),
   years: (data) => (isYearsData(data) ? <Years {...data} /> : null),

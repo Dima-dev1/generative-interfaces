@@ -57,3 +57,38 @@ describe('Dashboard', () => {
     expect(draw({})).toContain('not available');
   });
 });
+
+describe('answer blocks', () => {
+  const sources = {
+    m: (pick?: string) => ({
+      unit: 'count',
+      months: ['2025-04', '2025-05'],
+      series: [{ name: 'Lost', values: [3, pick ? 9 : 5] }],
+      marks: [],
+    }),
+    b: () => ({ unit: 'money', items: [{ id: 'eu', label: 'Europe', value: 1000 }] }),
+    l: (pick?: string) => ({ columns: ['Name'], rows: [[pick ?? 'all']] }),
+  };
+  const layout = [
+    { type: 'months', title: 'M', source: 'm', size: 'medium', selects: true },
+    { type: 'bars', title: 'B', source: 'b', size: 'medium' },
+    { type: 'list', title: 'L', source: 'l', size: 'full' },
+  ];
+  const href = (id?: string) => (id ? `/q/${id}` : '/q');
+
+  it('names exact values, links only the selecting block and can undo a pick', () => {
+    const html = renderToStaticMarkup(
+      <Dashboard layout={layout} sources={sources} select={{ href }} />,
+    );
+    expect(html).toContain('aria-label="April 2025, Lost 3"');
+    expect(html).toContain('href="/q/2025-05"');
+    expect(html).toContain('title="Europe: £');
+    expect(html.match(/<a /g)).toHaveLength(2);
+    const picked = renderToStaticMarkup(
+      <Dashboard layout={layout} sources={sources} select={{ href, picked: '2025-04' }} />,
+    );
+    expect(picked).toContain('Show all');
+    expect(picked).toContain('<td>2025-04</td>');
+    expect(picked).not.toContain('not available');
+  });
+});
