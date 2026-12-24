@@ -59,7 +59,9 @@ export const globeFrame = (size: Size) => {
 const globe: Layout = (scene, size) => {
   const { r, cx, cy } = globeFrame(size);
   const rad = Math.PI / 180;
-  const [lat0, lon0] = [15 * rad, -25 * rad];
+  // Turned to the lit place, so it is on the side that faces us.
+  const turn = scene.data.items.find((item) => item.id === scene.lit[0])?.at?.[1] ?? -45;
+  const [lat0, lon0] = [15 * rad, (turn + 20) * rad];
   return scene.data.items.map((item) => {
     const [lat, lon] = (item.at ?? [0, 0]).map((v) => v * rad);
     const dot = !scene.lit.includes(item.id);
